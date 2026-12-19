@@ -1,25 +1,30 @@
-# ICEE 2027 research checkpoint V6
+# ICEE 2027 research checkpoint V7
 
-**Adaptive Constraint Generation for Force-Constrained Retiming of an Inclined Photovoltaic Cleaning Robot**
+**CAD- and Catalog-Informed Drivetrain Feasibility and Adaptive Retiming of a Photovoltaic Cleaning Robot**
 
-This directory contains the manuscript, original-source audit, Python numerical experiments, CSV results and publication figures. The original robot project on `main` is unchanged. Use `main.tex` in Overleaf; the IEEEtran conference class and BibTeX style are supplied in the Overleaf ZIP. The compiled draft is six pages using the current schematic fallback. The original CAD images are included on the GitHub research branch; use those for the repository build. Check the final conference-specific page and paper-size requirements.
+V7 incorporates the original reports and CAD exports. The new source audit finds a 30:1 CAD-inferred ratio rather than the report's 25.3:1 and an incompatible catalog motor speed range. The proposed shared-drive model and adaptive retiming results are conditional on a replacement motor envelope, not physical measurements. See `ENGINEERING_AUDIT.md` and `SLX_AUDIT.md`.
+
+## Build
+
+Upload the entire Overleaf ZIP, select `main.tex`, and compile with pdfLaTeX. `main.bbl` is supplied for systems without BibTeX; `references.bib` is the source. Standard IEEEtran class/style are included in the ZIP. The six-page draft uses the supplied IEEE conference template; the exact ICEE 2027 page-size and page-limit rules still need confirmation.
 
 ## Reproduce
 
-Run with Python 3, NumPy, SciPy and Matplotlib. From this directory:
+From `research/ICEE2027` in a checkout (or supply paths from an extracted archive):
 
 ```
 python -m pip install -r requirements.txt
+python engineering_audit.py ../../MATLAB
+python prepare_cad.py ../../PICS
+python audit_slx.py ../../MATLAB/Assem1.slx > slx_audit.json
 python analyze.py
 python certify.py
 python grid_study.py
 python exchange.py
+python shared_retime.py
 python stress.py
 python draw_figures.py
 python final_figures.py
-python audit_slx.py ../../MATLAB/Assem1.slx > slx_audit.json
 ```
 
-`exchange.py` performs adaptive polynomial-extrema constraint generation, including eight completed tests. The 47-s, 0.1-m/unit exchange case exceeded the original execution budget; its one-shot result is in `certificate.csv`. Runtimes are host-dependent. The force-reserve tracking results are the prior one-shot benchmark, not new exchange-plan tracking results. Original SLX XML block identifiers were independently inspected through the GitHub integration; the audit script is supplied for checkout-based reproduction and has not been run locally on the binary model. `SOURCE_AUDIT.md` and `SLX_AUDIT.md` document provenance. `REVIEW_RESPONSE.md` records the remaining limitations.
-
-The LP and polynomial-root calculations use floating point. The bracket is for the fixed grid and assumed reduced-order force model, not an interval-arithmetic proof or physical experiment. No measured actuator curve, contact-aware multibody result, or cleaning-efficiency result is claimed.
+The new `cad_geometry.csv`, `motor_catalog.csv`, `shared_drive.csv` and `shared_retime.csv` were generated using the uploaded CAD files and Phase II catalog transcription. The local SLX audit was executed on the uploaded binary. V6 baseline data remain included for comparison; the original 47-s, 0.1-m/unit adaptive test exceeded its budget, and the stress results are the earlier no-brush benchmark. The shared-drive sweep executes the five feasible combinations and rejects the seven that cannot sustain worst-case uphill motion. No physical experiments or contact-aware Simscape runs were performed. The numerical gap is fixed-grid and uses floating-point calculations.

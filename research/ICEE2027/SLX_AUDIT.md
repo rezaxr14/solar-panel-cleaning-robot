@@ -13,3 +13,5 @@ All seven converters specify `Unit=1` and `FilteringAndDerivatives=provide`, wit
 No occurrences of the strings `Spatial Contact Force`, `SpatialContactForce`, `Coulomb` or `Friction Force` were found in the inspected stored XML entries. This limited string search does not exclude other contact implementations. Motion input and automatic force computation demonstrate that these prescribed-motion paths are not themselves closed-loop wheel-traction tests. The 3/6 source-unit auxiliary translations are not evidence of 10-mm step clearance or 50-mm lateral-offset compensation.
 
 Reproduce the static inspection on a checked-out repository with `python audit_slx.py ../../MATLAB/Assem1.slx > slx_audit.json` from this directory. MathWorks reference: https://www.mathworks.com/help/simscape/ref/simulinkpsconverter.html and https://www.mathworks.com/help/sm/ref/prismaticjoint.html.
+
+V7 update: `audit_slx.py` executed locally on the uploaded archive's actual binary; output is `slx_audit.json`. Git blob SHA-1 matches the source above. No Simulink runtime or physical contact results were obtained.

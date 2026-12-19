@@ -1,17 +1,15 @@
-# Revision audit — V6
+# V7 revision audit
 
-## New evidence and algorithm
+| Previous issue | V7 response |
+|---|---|
+| Original reports inaccessible | Both original reports read; equations, motor catalog, power takeoff and design targets traced in ENGINEERING_AUDIT.md. |
+| CAD pictures missing from downloadable paper | Original cropped SolidWorks render and exposed dual-brush assembly in Fig. 1; source and regeneration script included. |
+| Wheel radius and reduction unverified | STEP topology and XML center distances support 30 mm and 30:1; discrepancy with report retained rather than silently changed. |
+| Motor torque-speed evidence absent | Phase II catalog's 36 rated operating points transcribed and plotted. No listed variant meets target speed with either reduction. |
+| Shared brush/wheel drive not coupled | First-stage torque allocation and transmission force capacity derived; six brush torque levels and two ratios evaluated, five feasible cases optimized and seven rejected. |
+| Lateral servo torque inconsistent | Original expression gives 16.04 N m, not 12.12 N m, under the report's assumed geometry. |
+| Simscape source audit not executed locally | audit_slx.py run against exact uploaded SLX; JSON retained. No dynamic simulation is claimed. |
+| Weak retiming comparison | V6 adaptive exchange and same-grid lower/upper numerical bounds retained, clearly distinguished from conditional redesign analysis. |
+| No physical validation / 1 mm target | Still unresolved; original reduced-order tracking benchmark does not meet 1 mm. Actual motor, brush, contact and sensor characterization required. |
 
-- Replaced one-shot repair as the principal method with adaptive polynomial-extrema exchange. At every iteration, the outer relaxation gives a numerical lower bound and a repaired candidate gives a feasible upper bound; the algorithm retains the best bounds.
-- Tested eight new cases, including four grid sizes for the 40-s path. At 0.2 s, the earlier best upper bound 218.0195 s falls to 194.8875 s (10.61% shorter); the gap falls from 12.4065% to below 0.001%. The new 0.025-s metre-scale results are 186.3534, 192.5509 and 291.7570 s. These are fixed-grid numerical bounds, not unrestricted continuous-time optima.
-- Added the exact SLX block IDs, direct source-to-converter-to-joint connections, converter `Unit=1`, `InputMotion` and `ComputedTorque` settings and disabled actuation sensing. This supports metre-scale prismatic interpretation and confirms prescribed motion; the geometric frame and actual displacement calibration still require MATLAB compilation and inspection. A limited search for contact-related names did not find matches; this does not exclude alternative contact implementations.
-- Added the semi-infinite programming literature context and MathWorks converter reference. The exchange technique is an application of established constraint generation, not a claim to invent exchange methods.
-- Retained the V5 320-run reduced-order tracking study as a separately identified benchmark, not a new test of the exchange reference. The 1-mm target remains unmet.
-
-## Remaining acceptance-critical evidence
-
-1. Exact continuous motor torque-speed and thermal performance at the required gearbox input speed; identify whether the ZGA37 torque is rated or stall.
-2. Measured rolling/brush resistance, wheel load distribution and wheel-glass friction. The model's uncertainty envelope is assumed; the original design resistance may make steady uphill travel infeasible.
-3. Compile Simscape, audit joint frames and actual contact implementation, repair unsupported import constraints, and execute force-driven contact and tracking tests. The supplied audit is static.
-4. Characterize the lateral mechanism with linkage geometry and contact transitions, and experimentally measure 10-mm step and 50-mm offset crossing.
-5. Verify author approval, venue page/paper-size requirements, and rights to third-party base CAD geometry. The original CAD images are already in the repository and are linked to the branch's manuscript build; the local ZIP uses a vector schematic fallback unless the original PNGs are copied in.
+The manuscript's central result is now a physically grounded rejection of the original catalog-drive operating point and a conditional design/retiming feasibility framework, rather than an unsupported claim that the existing design works. A 0.7-N m replacement torque floor and 0.5-N m brush load are illustrative study assumptions, not measured values. Six pages compiled successfully; official ICEE-specific formatting and third-party CAD attribution still require author verification.

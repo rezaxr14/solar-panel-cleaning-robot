@@ -71,6 +71,9 @@ R.~Nadimi and B.~Mashadi Zamani~Jalayer, ``Solar panel cleaning robot: {CAD},
   \url{https://github.com/rezaxr14/solar-panel-cleaning-robot}, accessed: Dec.
   20, 2026.
 
+\bibitem{phase2}
+R.~Nadimi and B.~Mashadi Zamani~Jalayer, ``Solar panel cleaner robot: mechatronics project report, phase II,'' University of Tehran, 2026 (in Persian), Fig.~2-2 and Eqs.~2-9--2-18, 2-31--2-47. Available in \cite{repo}.
+
 \bibitem{mathworksconverter}
 {MathWorks}, ``Simulink-ps converter,''
   \url{https://www.mathworks.com/help/simscape/ref/simulinkpsconverter.html},
