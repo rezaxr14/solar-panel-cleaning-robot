@@ -13,3 +13,7 @@
 | No physical validation / 1 mm target | Still unresolved; original reduced-order tracking benchmark does not meet 1 mm. Actual motor, brush, contact and sensor characterization required. |
 
 The manuscript's central result is now a physically grounded rejection of the original catalog-drive operating point and a conditional design/retiming feasibility framework, rather than an unsupported claim that the existing design works. A 0.7-N m replacement torque floor and 0.5-N m brush load are illustrative study assumptions, not measured values. Six pages compiled successfully; official ICEE-specific formatting and third-party CAD attribution still require author verification.
+
+## V8 revisions
+
+The analytical gear-ratio interval now incorporates torque, power, speed and traction jointly. The 30:1 shared-drive tracking test replaces the older no-brush-only tracking paragraph with a 512-run numerical comparison and reports both error improvement and speed violations. The original mechanism animation frames are included. Authorship and the college affiliation are updated; coauthor approval is required before submission. See `VALIDATION_V8.md`.

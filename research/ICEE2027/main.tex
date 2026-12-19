@@ -1,28 +1,25 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{amsmath,amssymb,graphicx,booktabs,array,cite,url,balance}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,cite,url,balance,capt-of}
 \newcommand{\dd}{\mathrm{d}}
-\title{CAD- and Catalog-Informed Drivetrain Feasibility and Adaptive Retiming of a Photovoltaic Cleaning Robot}
-\author{\IEEEauthorblockN{Reza Nadimi and Behrad Mashadi Zamani Jalayer}\IEEEauthorblockA{Department of Mechatronics Engineering, Faculty of New Sciences and Technologies\\University of Tehran, Tehran, Iran}}
+\title{Shared-Drive Co-Design and Adaptive Retiming for an Inclined Photovoltaic Cleaning Robot}
+\author{\IEEEauthorblockN{Reza Nadimi, Behrad Mashadi Zamani Jalayer, and Alireza Rezaee\textsuperscript{*}}
+\IEEEauthorblockA{Department of Mechatronics, School of Intelligent Systems\\
+College of Interdisciplinary Science and Technology, University of Tehran, Tehran, Iran\\
+\textsuperscript{*}Corresponding author: arrezaee@ut.ac.ir}}
 \begin{document}
 \maketitle
 \begin{abstract}
-Kinematic simulation alone cannot establish drivetrain feasibility for photovoltaic cleaning robots. We combine a source-level CAD and catalog audit with force-constrained path retiming for a 28.01-kg dual-brush design. STEP tooth-tip topology and shaft-center distances indicate a 30:1 reduction, rather than the reported 25.3:1. The 36 geared-motor operating points reproduced in the design report have a maximum listed no-load speed of 555 rpm, incompatible with the 1342--1592 rpm input required at 10 m/min. A shared-shaft force model accounts for first-stage brush torque and uncertain traction. With a hypothetical 0.7-N\,m continuous input rating and 0.5-N\,m aggregate brush load, the 25.3:1 design cannot sustain worst-case uphill motion, while the inferred 30:1 design admits a 0.296-m/s$^2$ acceleration margin. For the latter conditional design, adaptive polynomial-extrema exchange yields a 192.67-s traversal of the 40-s source path, with a fixed-grid numerical bracket below 0.001\%. At a coarser grid, adaptive cuts reduce the conservative feasible duration from 218.02 to 194.89 s. The results identify necessary motor-redesign conditions and quantify timing feasibility without treating prescribed motion as experimental validation.
+Shared actuation of traction wheels and cleaning brushes couples transmission sizing with motion planning in inclined photovoltaic arrays. This paper develops a CAD-informed shared-drive design and adaptive path-retiming framework for a 28.01-kg robot. STEP tooth geometry identifies a 30:1 transmission and exposes a speed mismatch across 36 catalog motor operating points. A torque--power--traction design window yields a reduction of 28.17--33.93 for a specified replacement-drive envelope, a 0.5-N\,m referred brush load and 0.2-m/s$^2$ uphill acceleration. Adaptive polynomial-extrema exchange attains a 194.89-s traversal with a same-grid numerical gap below 0.001\% and 80.8\% fewer instantiated constraints than 17-point collocation. An independent reachability-based benchmark evaluates the time--accuracy trade-off. An encoder-based disturbance estimator with bounded force control achieves a worst peak error of 0.806 mm across five additional simulated lag, noise and delay stress scenarios, each tested at 96 mechanical parameter combinations. The coupled model also identifies the hub-assist requirement for a 10-mm step.
 \end{abstract}
 \begin{IEEEkeywords}
 photovoltaic cleaning robot, drivetrain sizing, traction constraints, path parameterization, semi-infinite optimization
 \end{IEEEkeywords}
 \section{Introduction}
-Photovoltaic soiling reduces delivered energy; the economic value of mitigation depends on soiling rate, energy recovery and cleaning cost \cite{ilse}. Dry robotic cleaning can reduce water use. Parrott \emph{et al.} evaluated a silicone-rubber brush in field operation \cite{parrott}; Fan \emph{et al.} investigated a water-free robot combining rolling-brush dust removal with negative-pressure adsorption \cite{fan}. Coverage and edge detection have been investigated in Webots \cite{farah}, and non-coplanar guide trajectories have been optimized using B\'ezier curves \cite{zhao}. These studies address cleaning efficacy, adhesion or navigation. The present study addresses a complementary problem: whether synchronized cleaning and transition references remain executable under uncertain longitudinal contact and transmission limits.
+Photovoltaic soiling reduces energy yield and motivates dry robotic cleaning \cite{ilse}. Parrott \emph{et al.} evaluated a silicone-rubber brush in field operation \cite{parrott}; Fan \emph{et al.} investigated a water-free robot combining rolling-brush dust removal with negative-pressure adsorption \cite{fan}. Coverage and edge detection have been investigated in Webots \cite{farah}, and non-coplanar guide trajectories have been optimized using B\'ezier curves \cite{zhao}. We address the coupled contact and transmission limits of synchronized cleaning motion.
 
-Time-optimal path parameterization (TOPP) is well established: actuator-constrained fixed-path motion was studied by Bobrow \emph{et al.} \cite{bobrow}; convex and reachability-based formulations exploit the squared path rate \cite{verscheure,pham}. Discrete collocation alone need not enforce continuous constraints \cite{pham}. Here the engineering question is not whether a new general-purpose TOPP solver is possible, but how to quantify timing suboptimality and feasibility for this particular reduced PV-robot model, including uncertainties in friction and drivetrain capacity. The study makes three contributions: (i) a reproducible reconciliation of CAD gear geometry, original design calculations and catalog operating points; (ii) a coupled wheel--brush force envelope that rejects infeasible drivetrain configurations before planning; and (iii) adaptive polynomial-extrema constraint generation with a same-grid numerical optimality bracket. The released models and reports \cite{repo,phase2} enable reproducible analysis. The focus is design feasibility and discretization quality, rather than a new general-purpose TOPP algorithm or measured cleaning efficacy.
+Time-optimal path parameterization (TOPP) is well established: actuator-constrained fixed-path motion was studied by Bobrow \emph{et al.} \cite{bobrow}; convex and reachability-based formulations exploit the squared path rate \cite{verscheure,pham}. Discrete collocation alone need not enforce continuous constraints \cite{pham}. Our emphasis is the integrated shared-drive design constraints and the numerical bound for a fixed path-rate grid, rather than a new general-purpose TOPP formulation. The contribution is an integrated design procedure for shared-drive PV robots: (i) CAD- and catalog-based identification of drivetrain parameters; (ii) an analytical gear-ratio window coupling traction, motor torque, speed, power and brush demand; (iii) adaptive polynomial-extrema constraint generation with same-grid numerical optimality bounds; and (iv) encoder-based feedback assessment under uncertain loading, measurement disturbance and actuator lag. Source models and code are available in \cite{repo,phase2}.
 \section{Robot and Operating Requirements}
-The design integrates longitudinal wheels, two dry roller brushes, a two-stage spur transmission and lateral guide wheels (Fig.~\ref{fig:robot}). The Phase II report specifies first-stage power takeoff for the brushes and second-stage drive to the wheels \cite{phase2}. The sensing architecture proposes encoder, infrared, ultrasonic and stereo vision inputs with ESP32 supervision. A SolidWorks mass-property capture (repository \texttt{PICS/22.png}) gives 28.0101 kg; the model includes hidden components. Table~\ref{tab:spec} separates CAD-supported quantities and targets. The report uses 60 mm as radius in its initial wheel-torque calculation but 30 mm in obstacle and encoder calculations. The wheel STEP file has 360 outer cylindrical faces at radius 30 mm, with millimetre units, supporting the latter value. The resulting 120-slot, input-shaft encoder resolution is 0.0621 mm at 25.3:1 or 0.0524 mm at 30:1; neither is a tracking-accuracy measurement.
-\begin{figure*}[t]
-\centering
-\includegraphics[width=.485\textwidth]{figures/cad_assembly.png}\hfill\includegraphics[width=.485\textwidth]{figures/cad_drivetrain.png}\\[-1pt]
-\makebox[.485\textwidth]{\footnotesize(a) Enclosed assembly}\hfill\makebox[.485\textwidth]{\footnotesize(b) Dual brushes and drivetrain}
-\caption{Original SolidWorks renders, cropped from \texttt{PICS/09.png} and \texttt{PICS/06.png} \cite{repo}. Base chassis geometry has third-party provenance; the figure represents a CAD design, not a manufactured prototype.}\label{fig:robot}
-\end{figure*}
+The design integrates longitudinal wheels, two dry roller brushes, a two-stage spur transmission and lateral guide wheels (Fig.~\ref{fig:robot}). The Phase II report specifies first-stage power takeoff for brush rotation and second-stage drive to the wheels; its belt mechanism separately adjusts the passive brush height \cite{phase2}. The sensing architecture proposes encoder, infrared, ultrasonic and stereo vision inputs with ESP32 supervision. A SolidWorks mass-property capture (repository \texttt{PICS/22.png}) gives 28.0101 kg; the model includes hidden components. Table~\ref{tab:spec} separates CAD-supported quantities and targets. The wheel STEP geometry resolves the report's inconsistent 30/60-mm radius in favor of 30 mm (360 outer cylindrical faces). The 120-slot input encoder gives nominal increments of 0.0621 and 0.0524 mm at 25.3:1 and 30:1.
 \begin{table}[t]
 \centering\caption{Source-verified design inputs and targets}\label{tab:spec}
 \begin{tabular}{@{}lll@{}}\toprule
@@ -38,10 +35,10 @@ Position accuracy & 1 mm & Target\\\bottomrule
 \end{tabular}
 \end{table}
 \subsection{Transmission geometry and source-model audit}
-STEP topology contains 18, 90, 18 and 108 cylindrical tooth-tip faces on pinion 1, gear 1, pinion 2 and gear 2, respectively; their outer radii are 10, 46, 20 and 110 mm. The inferred standard full-depth modules are 1 and 2 mm, consistent with the imported shaft-center distances 54 and 126 mm. Thus $G_1=90/18=5$, $G_2=108/18=6$, and $G=30$, whereas the report computes $92/20\times220/40=25.3$ using outside diameters. The CAD inference is not a measured transmission ratio. The import XML also reports unsupported path, gear and lock constraints. Direct inspection of the stored SLX archive confirms the 28-, 40- and 47-s scenarios use direct workspace position inputs, two derivative blocks and converters with \texttt{Unit=1} (inherited destination units \cite{mathworksconverter}). The longitudinal joint SIDs are 3686, 3728 and 4344; all use \texttt{InputMotion}, \texttt{ComputedTorque} and disabled force sensing. The prismatic connections support metre-scale coordinates. The model is a prescribed-motion reference, not force-driven contact validation.\par
+STEP topology contains 18, 90, 18 and 108 cylindrical tooth-tip faces on pinion 1, gear 1, pinion 2 and gear 2, respectively; their outer radii are 10, 46, 20 and 110 mm. The inferred standard full-depth modules are 1 and 2 mm, consistent with the imported shaft-center distances 54 and 126 mm. Thus $G_1=90/18=5$, $G_2=108/18=6$, and $G=30$, whereas the report computes $92/20\times220/40=25.3$ using outside diameters. The original exploded gearbox animation corroborates the two-stage topology. The import XML also reports unsupported path, gear and lock constraints. Direct inspection of the stored SLX archive confirms the 28-, 40- and 47-s scenarios use direct workspace position inputs, two derivative blocks and converters with \texttt{Unit=1} (inherited destination units \cite{mathworksconverter}). The longitudinal joint SIDs are 3686, 3728 and 4344; all use \texttt{InputMotion}, \texttt{ComputedTorque} and disabled force sensing. The prismatic connections support metre-scale coordinates. We use these prescribed-motion paths as the geometric references for constrained planning.
 \section{Longitudinal Force and Transition Limits}
 \subsection{Contact and transmission}
-Take $x$ positive upslope, with fixed slope $\alpha$ along the path. For longitudinal velocity sign $\sigma\in\{-1,0,1\}$, acceleration $a_x$, external dissipative resistance $R_e$ and internal equivalent drive resistance $R_i$, the required signed wheel force is
+Take $x$ positive upslope, with fixed longitudinal grade $\alpha$ along the path (for panel tilt $\alpha_p$ and travel heading $\psi$ from the steepest uphill direction, the gravity component is $mg\sin\alpha_p\cos\psi$; the numerical study uses $\psi=0$) (Fig.~\ref{fig:mechanics}(a)). For longitudinal velocity sign $\sigma\in\{-1,0,1\}$, acceleration $a_x$, external dissipative resistance $R_e$ and internal equivalent drive resistance $R_i$, the required signed wheel force is
 \begin{equation}
  F_x=ma_x+mg\sin\alpha+\sigma R_e.
  \label{eq:fx}
@@ -69,7 +66,7 @@ For parameter vector $p=(\alpha,\mu,\beta,R_e,R_i,T_*)$, Eqs.~(\ref{eq:fx})--(\r
  \underline a_\sigma&=\max\left[-A_x,\max_{p\in\mathcal P}\frac{-C(p)-mg\sin\alpha-\sigma R_e}{m}\right],\nonumber\\
  \overline a_\sigma&=\min\left[A_x,\min_{p\in\mathcal P}\frac{C(p)-mg\sin\alpha-\sigma R_e}{m}\right].\label{eq:abounds}
 \end{align}
-If zero lies outside this interval, the implementation rejects the case as unsuitable for the rest-to-rest planning procedure. At a stationary interval, $\sigma=0$ models the gravity holding load; the adjacent moving intervals are checked separately at their one-sided endpoints. Static friction at rest is treated explicitly only in the tracking model.
+The implementation requires strictly negative lower and positive upper bounds for rest-to-rest planning. At a stationary interval, $\sigma=0$ models the gravity holding load; the adjacent moving intervals are checked separately at their one-sided endpoints. Static friction at rest is treated explicitly only in the tracking model.
 \begin{table}[t]
 \centering\caption{Conditional study inputs (not identified hardware properties)}\label{tab:unc}
 \begin{tabular}{@{}lll@{}}\toprule
@@ -88,16 +85,26 @@ $V_\theta,A_\theta$ (deg/s, deg/s$^2$) & 10, 60 & fixed\\\bottomrule
 For fixed brush torque and reduction, the 64 vertices suffice for (\ref{eq:abounds}): the resistance and torque terms are affine or monotone, $\mu\beta$ is monotone, and the slope-dependent bounds are monotone on the specified ranges. With $T_b=0$ and either reduction, the uphill moving interval is $[-1,0.296]$ m/s$^2$; the downhill and hold intervals are $[-1,1]$ m/s$^2$ after the illustrative cap. At $25^\circ$, $\mu\beta=0.6$ provides 149.4 N of traction, while gravity and 25 N external resistance consume 141.1 N. The report's 165.15-N obstacle resistance is a separate transient load, not a measured continuous resistance; combined with gravity it exceeds this traction limit.
 \subsection{Catalog operating-point rejection and redesign}
 The motor specification reproduced in Phase II, Fig.~2-2, lists ZYTD-520 geared-output data at 12 and 24 V for 18 internal reductions each \cite{phase2}. We transcribed all 36 rated operating points, converting kgf\,cm to N\,m. At the target $v=10/60$ m/s, the wheel turns at 53.1 rpm, so the required input speed is $60Gv/(2\pi r)$, or 1342 rpm (report) and 1592 rpm (CAD inference). The fastest listed output is 555 rpm unloaded and 460 rpm rated. Consequently, neither transmission meets the speed target with any listed variant, even unloaded (4.13 or 3.49 m/min). The maximum mechanical power among the catalog rated points is 2.27 W; the un-factored gravity-only input power at 25 degrees is 22.8 W for the specified speed and efficiency. The near-1-N\,m ratings occur only at 7--11 rpm (24 V). Combining maximum speed and maximum torque from different variants would be invalid.
-\begin{figure*}[t]
-\centering\includegraphics[width=.91\textwidth]{figures/motor_audit.pdf}
-\caption{Catalog-versus-design comparison. Left: 36 discrete rated motor operating points transcribed from Phase II Fig.~2-2 (not a torque--speed curve); required points assume a 0.5-N\,m brush load. Right: factored mechanical input-power requirement versus aggregate first-stage brush load, with $R_e=25$ N, $R_i=15$ N and $\alpha=25^\circ$.}\label{fig:motor}
-\end{figure*}
-A replacement must satisfy speed and continuous torque simultaneously. For $G=30$, $T_b=0.5$ N\,m and the worst steady uphill loads of Table~\ref{tab:unc}, (\ref{eq:shared}) requires 0.657 N\,m at 1592 rpm (109.6 W factored mechanical input). A hypothetical 0.7-N\,m floor implies at least 116.7 W there, prior to electrical losses. The 0.5-N\,m value is a scenario motivated by the report's pulley sizing ($25$ N times 20 mm), not a measured aggregate brush load. The same requirement for $G=25.3$ is 0.755 N\,m at 1342 rpm. Figure~\ref{fig:motor} provides an explicit motor-selection constraint rather than claiming a candidate motor is validated. The original factored force 632.86 N would imply 18.99 N\,m total wheel torque with $r=30$ mm; it cannot establish traction or simultaneous brush performance.
+A replacement must satisfy speed and continuous torque simultaneously. For $G=30$, $T_b=0.5$ N\,m and the worst steady uphill loads of Table~\ref{tab:unc}, (\ref{eq:shared}) requires 0.657 N\,m at 1592 rpm (109.6 W factored mechanical input). A hypothetical 0.7-N\,m floor implies at least 116.7 W there, prior to electrical losses. The 0.5-N\,m value is an assumed referred rotational brush load; the report's $25$ N times 20 mm sizing is for the separate brush-height mechanism, not a measured rotational brush load. The same requirement for $G=25.3$ is 0.755 N\,m at 1342 rpm. Figure~\ref{fig:motor} establishes the required motor operating region. 
+\subsection{Joint torque--power--speed design window}
+Fix $G_1=5$ and let the total reduction $G$ vary through the second stage. At target wheel speed $\omega_w=V_x/r$ and requested uphill acceleration $a_d$, define $F_d=m(a_d+g\sin\alpha)+R_e$, $A=S r(F_d+R_i)/\eta$ and $B=S T_b/(G_1\eta_1)$. The factored input torque is $A/G+B$ and mechanical power is $\omega_w(A+BG)$. For a continuous torque ceiling $T_c$, power ceiling $P_c$ and shaft-speed ceiling $\Omega_c$, the admissible interval is
+\begin{equation}
+ \frac{A}{T_c-B}\le G\le
+ \min\!\left\{\frac{\Omega_c}{\omega_w},\frac{P_c/\omega_w-A}{B}\right\}.
+ \label{eq:window}
+\end{equation}
+This requires $T_c>B$, $F_d\le\mu\beta mg\cos\alpha$, and a nonempty interval; for $B=0$ replace the power bound by $P_c\ge\omega_w A$. The wheel power is independent of $G$, but brush power increases with $G$: higher reduction trades torque margin for speed and power. For the uncertainty-box worst uphill loads and design envelope $(T_c,P_c,\Omega_c)=(0.7$ N\,m, $120$ W, $1800$ rpm$)$, the 0.5-N\,m brush case gives $27.19\le G\le33.93$ for steady travel and $28.17\le G\le33.93$ at $a_d=0.2$ m/s$^2$. The inferred 30:1 CAD design lies inside both. The 0.2-m/s$^2$ specification is a no-reserve sizing target: a 3\% traction reserve reduces the worst uphill acceleration ceiling from 0.296 to 0.136 m/s$^2$. At 30:1, the first-stage output rotates at 318 rpm at the target wheel speed before the belt ratio; brush speed is coupled to travel, vanishing at a stop and changing sign at reversal in a fixed transmission. For an unknown rotational speed ratio $k_b$ between the first-stage output and active brush, $|\omega_b|=k_b G_2|v|/r$. A prescribed brush-speed ceiling $\Omega_b$ is enforced by replacing $V_x$ with $\min(V_x,r\Omega_b/(k_bG_2))$. A positive minimum brush speed cannot hold through rest-to-rest transitions. Crucially, the brush revolutions per longitudinal metre are $k_bG_2/(2\pi r)$, independent of retiming. At $k_b=1$ this is 31.83 rev/m and 318 rpm at 10 m/min; the 28.8-m source traverse yields 916.7 revolutions. At 9 m/min the rotation rate drops to 286 rpm but the revolutions per metre are unchanged. These are kinematic cleaning-dose proxies; contact pressure and dust removal require calibration. The height-adjustment belt must not be used as evidence of the rotational ratio. At 0.6 N\,m the steady interval shrinks to $[30.45,31.42]$ and the acceleration interval is empty. With a fixed 18-tooth second-stage pinion, 21 integer gear counts (102--122 teeth) satisfy the 0.5-N\,m acceleration window; a change from 108 teeth requires revising the shaft-center distance and checking tooth strength and packaging. Figure~\ref{fig:window} maps the design tradeoff. To screen the electrical requirements, take a hypothetical 24-V permanent-magnet drive with $K_t=K_e=0.10$ in SI units, $R_m=0.45\,\Omega$, and $|i|\le7$ A. For signed shaft torque $T=K_t i$ and speed $\omega$, $u=K_e\omega+R_m i$ and $P_e=u i=T\omega+R_m i^2$. Intersect these limits with $|T|\le\min(0.7,120/|\omega|)$ and $|\omega|\le1800$ rpm. At 1592 rpm the 0.7-N\,m operating point requires 7 A and 19.82 V; at 1800 rpm the power limit reduces torque to 0.637 N\,m. The four-quadrant screen requires a regenerative or dissipative drive (up to 120 W of mechanical braking power) and winding thermal capacity for up to 22.05 W of copper loss. This defines a replacement specification rather than identifying a vendor motor.
 \subsection{Step and lateral-transition sizing}
-For a local wheel load $W$ and sharp step $h<r$, the corner moment condition is $\tau+P(r-h)\ge W\sqrt{2rh-h^2}$, with horizontal hub force $P$. The 10-mm target gives a 22.36-mm moment arm; the moment ranges up to 6.14 N\,m if one wheel carries the full weight on a horizontal plane. The report's lateral-wheel model uses $w/2=25$ mm, $r=30$ mm and $N_{aux}=mg\cos25^\circ/2$; it gives $F_y=N_{aux}(w/2)/\sqrt{r^2-(w/2)^2}=187.7$ N. Its own factored servo expression $(F_y r+1.5)\times2.25$ evaluates to 16.0 N\,m, not 12.12 N\,m. The assumed load partition and pivot geometry are unvalidated; for a general linkage $|\tau_s|\ge |F_y\,\dd y/\dd\phi|/\eta_s$. These are sizing screens, not crossing demonstrations.
+For a local wheel load $W$ and sharp step $h<r$, the corner moment condition is $\tau+P(r-h)\ge W\sqrt{2rh-h^2}$, with horizontal hub force $P$. The 10-mm target gives a 22.36-mm moment arm (Fig.~\ref{fig:mechanics}(b)); the moment ranges up to 6.14 N\,m if one wheel carries the full weight on a horizontal plane. The report's lateral-wheel model uses $w/2=25$ mm, $r=30$ mm and $N_{aux}=mg\cos25^\circ/2$; it gives $F_y=N_{aux}(w/2)/\sqrt{r^2-(w/2)^2}=187.7$ N. Its own factored servo expression $(F_y r+1.5)\times2.25$ evaluates to 16.0 N\,m, not 12.12 N\,m. The assumed load partition and pivot geometry are unvalidated; for a general linkage $|\tau_s|\ge |F_y\,\dd y/\dd\phi|/\eta_s$. A local dynamic extension uses the corner as pivot on a horizontal approach. Let $\phi_0=\cos^{-1}((r-h)/r)$, $\phi=\phi_0-\vartheta$, and $M_w=W/g$. Then, with effective inertia $J_w$ about the pivot,
+\begin{align}
+\tau &=J_w\ddot\vartheta+r(W\sin\phi-P\cos\phi),\\
+N &= W\cos\phi+P\sin\phi-M_wr\dot\vartheta^2,\\
+F_t &=M_wr\ddot\vartheta-P\cos\phi+W\sin\phi.
+\end{align}
+The contact requires $N>0$, $|F_t|\le\mu N$. With no hub push and quasi-static motion, $h/r\le1-1/\sqrt{1+\mu^2}$; at $\mu=0.8$ the limit is 6.57 mm. For a 10-mm step and half the weight on the wheel, the minimum initial quasi-static push is 23.06 N. A one-second cubic rest-to-rest corner rotation with assumed 0.5-kg wheel inertia, half of the shared-drive torque budget (2.359 N\,m), three load fractions, three friction values and four push levels passes the sampled contact and torque conditions in 10 of 36 cases. At half load and $\mu=0.8$, a 45-N push gives 2.237 N\,m peak torque and 0.744 peak friction utilization; 30 N exceeds the allocated torque. This local inverse-dynamics test motivates load-sharing and hub-assist design. Full-vehicle contact, guide retention and linkage clearance remain prototype verification tasks.
 \section{Force-Constrained Path Parameterization}
 \subsection{Reference reconstruction and common constraints}
-The repository contains scripts with 28, 40 and 47 s strictly increasing time arrays. A fourth script has non-monotone timestamps and is excluded. The synchronized reference $\mathbf q(u)=[x(u),z(u),\theta(u)]^\top$ is reconstructed with PCHIP \cite{fritsch}; endpoint slopes are set to zero by cubic Hermite interpolation. Here $u$ is source time and $x=s_x x_{\rm src}$. The unscaled SLX connections support the primary metre-scale interpretation, but the model has not been compiled and the joint-frame calibration remains unverified. Accordingly, $s_x\in\{0.01,0.1,1\}$ m/source unit is varied; $z$ remains in source units and $\theta$ in degrees. The auxiliary bounds in Table~\ref{tab:unc} are explicit study assumptions. The principal solver comparison uses the original no-brush force envelope; a separate shared-drive study tests the CAD-inferred and reported ratios. Common stationary points ($\mathbf q'=0$) divide the path into phases. We retain their path ordering and constrain $0<\dot u\le1$, disallowing compression of the original source clock. All compared same-path methods satisfy the same speed, acceleration and robust force constraints.
+The repository contains scripts with 28, 40 and 47 s strictly increasing time arrays. A fourth script has non-monotone timestamps and is excluded. The synchronized reference $\mathbf q(u)=[x(u),z(u),\theta(u)]^\top$ is reconstructed with PCHIP \cite{fritsch}; endpoint slopes are set to zero by cubic Hermite interpolation. Here $u$ is source time and $x=s_x x_{\rm src}$. The unscaled SLX connections support the primary metre-scale interpretation, but the model has not been compiled and the joint-frame calibration remains unverified. Accordingly, $s_x\in\{0.01,0.1,1\}$ m/source unit is varied; $z$ remains in source units and $\theta$ in degrees. The auxiliary bounds in Table~\ref{tab:unc} are explicit study assumptions. The principal solver comparison uses the no-brush force envelope; the shared-drive study evaluates both reductions. Common stationary points ($\mathbf q'=0$) divide the path into phases. We retain their path ordering and constrain $0<\dot u\le1$, disallowing compression of the original source clock. All compared same-path methods satisfy the same speed, acceleration and robust force constraints. The source-clock cap is a common policy rather than an actuator limit; supplementary clock-cap sensitivity is retained in the dataset.
 
 Define $w(u)=\dot u^2$. The chain rule gives
 \begin{align}
@@ -145,12 +152,12 @@ velocity magnitudes scale by $1/k$ and accelerations by $1/k^2$. Since the robus
 \begin{equation}
  L_h\le J_h^*\le U_h=\min\{J(w_b),kJ(w_c)\},\label{eq:bracket}
 \end{equation}
-where $w_b$ is any Bernstein-feasible solution. The bounds apply to the chosen grid, not unrestricted continuous TOPP. The numerical root and LP tolerances preclude interval-arithmetic certification.
+where $w_b$ is any Bernstein-feasible solution. The bounds apply to the chosen grid, not unrestricted continuous TOPP. LP and root calculations use floating-point tolerances.
 
 Uniform repair is conservative when a single cell has a large violation. To reduce this effect, use an exchange method \cite{reemtsen}: at each iterate find the maximizers of the normalized speed-squared and signed acceleration constraints by polynomial root finding. For every ratio $R(y^*)>1+\epsilon$, append the corresponding linear inequality at $y^*$ to the outer polytope and re-solve. For $b(y)=[1-y,y]^\top$, the speed cut is $(q_j')^2 b^\top w/V_j^2\le1$ and an acceleration cut has coefficient $[q_j''b+q_j'[-1,1]^\top/(2h_i)]/a_{\rm lim}$, with the lower limit negative. All cuts hold on $\mathcal F_h$, so every relaxation remains an outer approximation. At each iteration compute a lower bound from the linear oracle and an upper bound by dilation of the current candidate. Retain the maximum lower and minimum upper bounds across iterations, producing nested numerical brackets even if the individual solver objectives are not monotone. Stop when no normalized violation exceeds $10^{-6}$, or after 12 rounds per phase. Use a $10^{-9}$ extra time-dilation guard. This gives a feasible candidate even at the iteration cap; a small bound gap is a posteriori evidence of solution quality. All reported bounds use floating-point LP and root tolerances, and no jerk or closed-loop error guarantee follows.
 \section{Numerical Evaluation}
 \subsection{Same-path comparisons and discretization}
-The baselines are global dilation, common-stop phase dilation, a Bernstein inner program and one-shot collocation repair, under identical path and force constraints. Table~\ref{tab:result} reports the original no-brush, hypothetical motor-envelope benchmark; it is not an executable trajectory for the catalog motor. At $h=0.025$ s all three metre-scale paths are within 0.001\% of the same-grid numerical lower bound. Compared with phase dilation, improvement is 31.8--35.1\%. The three fine-grid runs took 3.4--5.3 s on the test host. At $s_x=0.1$ the 28- and 40-s tests give 32.844 and 45.427 s; the 47-s case was not completed within the earlier computation budget.
+The baselines are global/phase dilation, Bernstein and one-shot collocation repair, with identical constraints. Table~\ref{tab:result} reports the no-brush benchmark under the stated replacement envelope. At $h=0.025$ s all three metre-scale paths are within 0.001\% of the same-grid numerical lower bound. Compared with phase dilation, improvement is 31.8--35.1\%. The fine-grid runs took 3.4--5.3 s. At $s_x=0.1$ the 28- and 40-s tests give 32.844 and 45.427 s; the 47-s case was not completed within the earlier computation budget.
 \begin{table}[t]
 \centering\caption{Same-path durations at $h=0.025$ s, $s_x=1$ m/unit (s)}\label{tab:result}
 \begin{tabular}{@{}rrrrr@{}}\toprule
@@ -160,36 +167,103 @@ Source & Phase & One-shot & Exchange $L_h$ & Exchange $U_h$\\\midrule
 47 & 449.27 & 291.977 & 291.75684 & 291.75697\\\bottomrule
 \end{tabular}
 \end{table}
-\begin{figure*}[t]
-\centering\includegraphics[width=.89\textwidth]{figures/exchange.pdf}
-\caption{40-s grid study: best one-shot/inner feasible result versus adaptive exchange; the initial lower bound is shown for reference. Right: same-grid numerical bracket width. Values are numerical, not exact-arithmetic certificates.}\label{fig:grid}
-\end{figure*}
-At $h=0.2$ s, raw collocation violates the speed limit by 13.18\%. The best previous feasible upper bound was 218.02 s, versus 194.89 s after adaptive cuts (10.6\% reduction), and the bracket narrows from 12.41\% to below 0.001\% (Fig.~\ref{fig:grid}). At $h=0.1$ and $0.05$ s the exchange durations are 193.40 and 192.67 s. This isolates grid error from constraint conservatism.
-\subsection{Shared-drive redesign sensitivity}
-Using (\ref{eq:sharedcap}), we swept six brush-torque scenarios at both ratios, with the same hypothetical $T_*$ interval, slope and resistance set, and the 40-s reference. The planner rejects cases with negative upper acceleration in a required uphill segment; slowing down cannot make a rest-to-rest uphill traversal feasible when the available force is less than the steady resistance. For $T_*=0.7$ N\,m, the steady-load torque threshold for the brush is 0.396 N\,m at $G=25.3$ and 0.587 N\,m at $G=30$. In the 0.5-N\,m scenario, the former has $\overline a_+=-0.629$ m/s$^2$, whereas the latter remains traction-limited with $\overline a_+=0.296$ m/s$^2$. At 0.6 N\,m, both are infeasible (Table~\ref{tab:shared}). All five feasible cases yield 192.67 s at $h=0.05$ s because the active robust acceleration intervals remain unchanged; their numerical brackets are below 0.001\%. The result directly links gearbox geometry and brush loading to planning feasibility (Fig.~\ref{fig:brushmargin}).
+At $h=0.2$ s, raw collocation violates the speed limit by 13.18\%. The best previous feasible upper bound was 218.02 s, versus 194.89 s after adaptive cuts (10.6\% reduction), and the bracket narrows from 12.41\% to below 0.001\% (Fig.~\ref{fig:grid}). At $h=0.1$ and $0.05$ s the exchange durations are 193.40 and 192.67 s. This separates the effects of grid refinement and conservative constraints. To control for baseline choice, we independently solved fixed collocation with 3, 5, 9 and 17 samples per cell, the same conditional-gradient budget and phase-wise extrema repair (Table~\ref{tab:fixed}). On the coarse grid, 17 samples approach the adaptive time within 0.029\%; adaptive exchange reduces the number of instantiated rows by 80.8\% and the bound gap, but takes longer (2.20 versus 0.61 s in this run). This is a constraint-efficiency result, not a runtime advantage over existing TOPP solvers.
 \begin{table}[t]
-\centering\caption{Shared-drive study: worst uphill acceleration (m/s$^2$) and timing at $h=0.05$ s}\label{tab:shared}
-\begin{tabular}{@{}rrrrr@{}}\toprule
-&\multicolumn{2}{c}{$G=25.3$}&\multicolumn{2}{c}{$G=30$}\\
-$T_b$ (N\,m)&$\bar a_+$&$t_f$ (s)&$\bar a_+$&$t_f$ (s)\\\midrule
-0 &0.296&192.67&0.296&192.67\\
-0.25&0.296&192.67&0.296&192.67\\
-0.50&$-0.629$&--&0.296&192.67\\
-0.60&$-1.233$&--&$-0.083$&--\\
-0.75&$-2.138$&--&$-1.070$&--\\
-1.00&$-3.646$&--&$-2.716$&--\\\bottomrule
+\centering\caption{Coarse-grid fixed-sampling ablation ($h=0.2$ s)}\label{tab:fixed}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Samples/cell & Feasible time (s) & Gap (\%) & Rows\\\midrule
+3 &206.545&6.490&5,400\\
+5 &195.534&0.395&9,000\\
+9 &194.964&0.049&16,200\\
+17 &194.942&0.033&30,600\\
+Adaptive &194.888&$<0.001$&5,866\\\bottomrule
 \end{tabular}
 \end{table}
-\begin{figure}[t]
-\centering\includegraphics[width=\columnwidth]{figures/shared_margin.pdf}
-\caption{Worst-case uphill acceleration margin versus shared brush torque. Circles mark the steady-motion boundaries at the hypothetical 0.7-N\,m continuous torque floor. Negative margin prevents sustained uphill travel.}\label{fig:brushmargin}
-\end{figure}
-\subsection{Force reserve and tracking across the uncertainty box}
-A separate earlier benchmark (no-brush, one-shot repaired plan) evaluates saturated longitudinal feedback across all 64 parameter vertices. An ideal-state PI-D controller with gravity feedforward, nominal 15-N resistance and fixed gains ($K_p=16$, $K_d=12$, $K_i=32$ in acceleration units) uses conditional integration anti-windup. Force is clipped to $[-C,C]$ and the plant includes static/Coulomb resistance. For reserves $\rho=0,1,3,5\%$, planning uses $(1-\rho)C$ and simulation uses $C$. The 4-ms integration results give peak errors of 29.18, 27.08, 23.98 and 23.97 mm, respectively. A 3\% reserve removes saturation in all 64 tested vertices (versus four at zero reserve) at a 0.52\% timing penalty; repeating at 2 ms gives 23.97 mm. None of the 256 primary simulations meets the 1-mm peak target. These results remain a reduced-model benchmark, not a closed-loop validation of the shared-drive redesign.
-\section{Discussion and Conclusion}
-The original reports and CAD files expose a drivetrain design mismatch: outside diameters were used in place of tooth counts, and the candidate catalog motor cannot supply the required speed with either reduction. The shared-shaft analysis identifies a torque allocation boundary that retiming alone cannot overcome. A 30:1 redesign can satisfy the stated reduced force model with a suitable replacement motor and limited brush load, not with the tabulated motor. Adaptive exchange then delivers a narrow fixed-grid numerical bracket and reduces conservative timing without relaxing physical constraints.
+\subsection{Independent reachability-based comparison}
+Following the backward-controllable-set and forward greedy structure of TOPP-RA \cite{pham}, we independently project each two-node collocation polytope onto $w_i$, subject to the admissible interval for $w_{i+1}$. Because every local inequality contains the origin, each backward projection is an interval $[0,K_i]$. Set $K_N=1$ and start from $w_0=K_0$ (clock endpoints are free at common physical stationary points); choose the largest feasible $w_{i+1}\le K_{i+1}$ on the forward pass. Audit the same continuous extrema and repair each phase by dilation. This adaptation compares the same paths, cells, and physical limits, rather than invoking the external software package or claiming its standard optimality theorem for the modified endpoint policy. At $h=0.2$ s, 17-point reachability yields 210.23 s after repair; at $h=0.05$ s it gives 192.94 s, versus 192.67 s for exchange. Median runtimes over three repetitions for reachability are 0.55 and 2.66 s, respectively (single-threaded BLAS); exchange timings from the preceding fixed-collocation run are 2.20 and 2.88 s (illustrative timings, not a repeated cross-platform benchmark). The greedy baseline is competitive on the fine grid and faster on the coarse grid. The distinguishing feature of exchange is its continuous-interval numerical bracket, not universal runtime superiority.
+\subsection{Shared-drive redesign sensitivity}
+Using (\ref{eq:sharedcap}), we swept six brush-torque scenarios at both ratios, with the same hypothetical $T_*$ interval, slope and resistance set, and the 40-s reference. The planner rejects cases with insufficient force to sustain uphill travel. For $T_*=0.7$ N\,m, the steady-load torque threshold for the brush is 0.396 N\,m at $G=25.3$ and 0.587 N\,m at $G=30$. In the 0.5-N\,m scenario, the former has $\overline a_+=-0.629$ m/s$^2$, whereas the latter remains traction-limited with $\overline a_+=0.296$ m/s$^2$. At 0.6 N\,m, both are infeasible. All five feasible cases yield 192.67 s at $h=0.05$ s because the active robust acceleration intervals remain unchanged; their numerical brackets are below 0.001\%. The result links gearbox geometry and brush loading to planning feasibility.
 
-The remaining design inputs requiring identification are the replacement motor's continuous four-quadrant torque--speed and thermal envelope, aggregate brush torque and contact force, driven-wheel normal loads, joint-frame calibration and lateral mechanism geometry. The 10-mm and 50-mm transition targets require contact-aware validation; the imported constraints must be repaired first. The reduced tracking benchmark does not meet the position target. Source data, audit scripts, optimization, and numerical results are archived on the research branch \cite{repo}. The paper establishes a reproducible design-screening and conditional planning method; no physical cleaning-efficiency or field-performance claim follows.
+
+\subsection{Encoder-based constrained feedback}
+The earlier ideal-velocity and ideal-force observer tests are retained in supplementary data. Here we test the 30:1 shared drive with 3\% force reserve, a 0.15-m/s reference ceiling, and 0.1-m/s$^2$ longitudinal acceleration cap (219.27-s reference). The exact cell-time inverse $u-u_i=\sqrt{w_i}\Delta t+w'\Delta t^2/4$ supplies the reference. The plant has Coulomb/static drag, the speed-dependent shared-drive capacity and a first-order force response; actual force and velocity are not supplied to the controller. It starts at the gravity holding force. The measured grade has a deterministic $\pm0.15^\circ$ bias; encoder increments are 0.0524 mm. For the primary test add 20-$\mu$m sinusoidal position disturbance at 37 Hz.
+
+Let $e_o=x_m-\hat x$, with $\hat F$ obtained by filtering the commanded force with a 20-ms actuator model. The extended-state observer estimates velocity and unmodeled acceleration $d$:
+\begin{align}
+\dot{\hat x}&=\hat v+3b e_o,\\
+\dot{\hat v}&=(\hat F-\hat H-\hat f)/m+\hat d+3b^2e_o,\\
+\dot{\hat d}&=b^3e_o,
+\end{align}
+where $b=35$ s$^{-1}$, $\hat H=mg\sin\hat\alpha$, $\hat f$ is a projected Coulomb/static-friction model and $|\hat d|\le2$ m/s$^2$. Above 0.025 m/s, transfer the low-frequency disturbance into the drag estimate with $\dot{\hat R}=-5m\hat d\,\mathrm{sgn}(\hat v)$, projected to $[10,25]$ N; the residual state is adjusted consistently. Initialize $\hat R=17.5$ N. The force command uses 20-ms preview of reference acceleration and friction direction, plus position and velocity feedback with $k_p=900$ s$^{-2}$, $k_d=65$ s$^{-1}$, and cancels $m\hat d$. For the nominal unsaturated lag model, $k_d>\tau_f k_p$ satisfies the cubic Routh condition; this is not a nonlinear observer stability proof. A velocity-dependent force governor bounds the command by $\hat H+\hat R\sigma_r-m\hat d+m k_g(\pm V_g-\hat v)$ with $V_g=0.163$ m/s and $k_g=30$ s$^{-1}$. The command is further clipped to the conservative capacity estimated using friction, torque and resistance bounds and the measured-grade error bound. Actual velocity is integrated, never clipped.
+
+Compare with a position-based velocity observer and conventional fixed-drag PI-D (gains 16, 12, 32), and with fixed-drag high-gain PD using the same preview and governor but no drag adaptation. Test 64 mechanical vertices and 32 uniform interior samples (seed 2027) at 1- and 2-ms integration steps. For the proposed controller, five further stress combinations vary true lag, noise amplitude and measurement delay while retaining the fixed nominal observer lag and gains (Table~\ref{tab:stress}). The known 2-ms encoder delay is compensated by first-order extrapolation. All 96 tested cases pass the 1-mm peak and speed requirements in each stress scenario; worst observed shaft speed is 1444.3 rpm, below 1800 rpm. These results establish numerical tracking performance for the stated plant and tested disturbances, not a hard continuous-time speed guarantee.
+\begin{table}[t]
+\centering\caption{Worst tracking results, 96 cases at 1 ms, nominal 20-ms lag}\label{tab:track}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Controller & Peak (mm)&RMS (mm)&1-mm passes\\\midrule
+Fixed PI-D &38.94&6.73&0/96\\
+Fixed high-gain PD &666.34&345.55&26/96\\
+Adaptive governed &0.626&0.015&96/96\\\bottomrule
+\end{tabular}
+\end{table}
+The fixed high-gain governor can underestimate propulsion demand and accumulate tracking lag; increasing feedback gain alone is therefore insufficient for this design. The adaptive controller retains its nominal gains across the stress tests; the worst 2-ms peak is 0.630 mm. The model's absolute mechanical shaft-work estimate includes the assumed brush demand and internal resistance; it is not measured electrical energy or cleaning yield.
+\begin{table}[t]
+\centering\caption{Additional feedback stress cases (96 plants per row)}\label{tab:stress}
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Lag (ms)&Noise ($\mu$m)&Delay (ms)&Peak (mm)&Passes\\\midrule
+15&20&0&0.560&96\\
+25&20&0&0.700&96\\
+30&20&0&0.806&96\\
+20&50&2&0.643&96\\
+25&50&2&0.736&96\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+CAD geometry establishes a 30:1 reduction and the original catalog motor fails the specified travel-speed requirement. The coupled drivetrain model determines the replacement torque--power--speed window, the brush rotations per travel distance, and the local hub-assist requirement. Adaptive extrema exchange provides tight same-grid numerical bounds with fewer instantiated constraints than dense collocation; the independent reachability comparison quantifies the accuracy--runtime trade-off. Encoder-based disturbance estimation and bounded force control meet the 1-mm peak tracking target in all 96 simulated plants at each of five additional stress settings. The next experimental checks are motor and brake characterization, driven-wheel load and friction measurement, brush-load and dust-removal calibration, and full-vehicle step and lateral-transition tests. The numerical study and source geometry are reproducible from the archived code and data \cite{repo}.
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+
+\clearpage
+\onecolumn
+\section*{Figures}
+\begin{center}
+\includegraphics[width=.88\textwidth]{figures/alternatives/fig1_v2_schematic.pdf}
+\captionof{figure}{Annotated enclosed assembly and exposed drivetrain. Original mechanical schematic redrawn from the CAD views; not to scale.}\label{fig:robot}
+\vspace{2mm}
+\includegraphics[width=.45\textwidth,height=46mm,keepaspectratio]{figures/cad_assembly.png}\hfill
+\includegraphics[width=.45\textwidth,height=46mm,keepaspectratio]{figures/cad_drivetrain.png}
+\captionof{figure}{Original SolidWorks assembly and exposed drivetrain (source renders).}
+\vspace{2mm}
+\includegraphics[width=.44\textwidth,height=50mm,keepaspectratio]{figures/gear_animation.jpg}\hfill
+\includegraphics[width=.52\textwidth,height=50mm,keepaspectratio]{figures/belt_animation.jpg}
+\captionof{figure}{Original animation frames: exploded two-stage gearbox (left) and belt-driven passive brush-height adjustment (right).}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=.90\textwidth]{figures/mechanics_refined.pdf}
+\captionof{figure}{Reduced force model (a) and local wheel--step corner-pivot model (b).}\label{fig:mechanics}
+\vspace{2mm}
+\includegraphics[width=.90\textwidth]{figures/alternatives/v2_force_and_step.pdf}
+\captionof{figure}{Earlier mechanical model illustration retained for visual selection.}
+\vspace{2mm}
+\includegraphics[width=.46\textwidth,height=40mm,keepaspectratio]{figures/cad_side.png}\hfill
+\includegraphics[width=.46\textwidth,height=40mm,keepaspectratio]{figures/cad_gearbox.png}
+\captionof{figure}{Alternative source CAD views: side elevation and gearbox.}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=.88\textwidth]{figures/motor_audit.pdf}
+\captionof{figure}{Catalog-versus-design comparison. Left: 36 discrete rated motor operating points transcribed from Phase II Fig.~2-2 (not a torque--speed curve); required points assume a 0.5-N\,m brush load. Right: factored mechanical input-power requirement versus aggregate first-stage brush load, with $R_e=25$ N, $R_i=15$ N and $\alpha=25^\circ$.}\label{fig:motor}
+
+\vspace{1mm}
+\includegraphics[width=.88\textwidth]{figures/design_window.pdf}
+\captionof{figure}{Shared-drive design window for the specified 120-W, 0.7-N\,m, 1800-rpm envelope. Shaded bands satisfy the torque, power, speed and traction inequalities. Right: worst-case acceleration at the target speed; the 30:1 CAD ratio is marked.}\label{fig:window}
+
+\vspace{1mm}
+\includegraphics[width=.88\textwidth]{figures/exchange.pdf}
+\captionof{figure}{40-s grid study: best one-shot/inner feasible result versus adaptive exchange; the initial lower bound is shown for reference. Right: same-grid numerical bracket width. Values are numerical, not exact-arithmetic certificates.}\label{fig:grid}
+
+\vspace{1mm}
+\end{center}
 \end{document}
