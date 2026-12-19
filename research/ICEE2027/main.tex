@@ -1,0 +1,199 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,cite,url,balance}
+\newcommand{\dd}{\mathrm{d}}
+\title{Adaptive Constraint Generation for Force-Constrained Retiming of an Inclined Photovoltaic Cleaning Robot}
+\author{\IEEEauthorblockN{Reza Nadimi and Behrad Mashadi Zamani Jalayer}\IEEEauthorblockA{Department of Mechatronics Engineering, Faculty of New Sciences and Technologies\\University of Tehran, Tehran, Iran}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Prescribed multibody motion does not establish force feasibility. A static audit of the released photovoltaic (PV) cleaning robot model identifies unscaled prescribed-motion inputs and automatically computed joint actuation. We formulate fixed-path retiming for the 28.01-kg design under uncertain traction and transmission limits. For cubic paths and piecewise affine squared path rate, a Bernstein inner approximation and a collocation relaxation bracket the fixed-grid optimum. An adaptive polynomial-extrema exchange procedure inserts violated constraints without refining the path-rate grid and retains a feasible upper bound at every iteration. On the 40-s reference at a 0.2-s source grid, the feasible duration decreases from 218.02 to 194.89 s and the numerical bracket width from 12.41\% to below 0.001\%. At a 0.025-s grid the three metre-scale paths yield 186.35, 192.55 and 291.76 s, all within 0.001\% of their numerical lower bounds. A separate 64-vertex tracking study finds that a 3\% force reserve removes saturation in the tested reduced model but does not meet the 1-mm error target. These results quantify discretization and force-feasibility limitations rather than establish hardware performance.
+\end{abstract}
+\begin{IEEEkeywords}
+photovoltaic cleaning robot, traction constraints, path parameterization, robust planning, actuator saturation
+\end{IEEEkeywords}
+\section{Introduction}
+Photovoltaic soiling reduces delivered energy; the economic value of mitigation depends on soiling rate, energy recovery and cleaning cost \cite{ilse}. Dry robotic cleaning can reduce water use. Parrott \emph{et al.} evaluated a silicone-rubber brush in field operation \cite{parrott}; Fan \emph{et al.} investigated a water-free robot using negative-pressure adhesion \cite{fan}. Coverage and edge detection have been investigated in Webots \cite{farah}, and non-coplanar guide trajectories have been optimized using B\'ezier curves \cite{zhao}. These studies address cleaning efficacy, adhesion or navigation. The present study addresses a complementary problem: whether synchronized cleaning and transition references remain executable under uncertain longitudinal contact and transmission limits.
+
+Time-optimal path parameterization (TOPP) is well established: actuator-constrained fixed-path motion was studied by Bobrow \emph{et al.} \cite{bobrow}; convex and reachability-based formulations exploit the squared path rate \cite{verscheure,pham}. Discrete collocation alone need not enforce continuous constraints \cite{pham}. Here the engineering question is not whether a new general-purpose TOPP solver is possible, but how to quantify timing suboptimality and feasibility for this particular reduced PV-robot model, including uncertainties in friction and drivetrain capacity. The study makes three contributions: (i) a signed force envelope with explicit uncertainty and source-model provenance; (ii) an adaptive polynomial-extrema constraint-generation algorithm with a same-grid numerical optimality bracket; and (iii) an assessment of feedback force reserve across all 64 vertices of the specified uncertainty box. The released paths \cite{repo} enable a reproducible comparison under common geometric, force and auxiliary-axis constraints. The method does not replace reachability-based planning or establish full multibody feasibility.
+\section{Robot and Operating Requirements}
+The design integrates longitudinal wheels, two dry roller brushes driven by a shared transmission, and an auxiliary side-wheel mechanism for lateral offset compensation (Fig.~\ref{fig:robot}). The proposed sensing architecture includes an incremental encoder, infrared edge sensing, ultrasonic ranging and a stereo camera; an ESP32 provides supervisory control. The CAD model and MATLAB/Simscape files are released in \cite{repo}. Table~\ref{tab:spec} separates documented inputs from study assumptions. The released import XML specifies metre-based assembly and data units. Two panel-instance origins are separated by 2.315 m along the root $x$ axis; the three gear-stage origins have successive offsets of 54 and 126 mm in the gearbox assembly. These are actual CAD metadata, not measured clearances or verified joint travel. The XML flags unknown path, gear and lock constraints; the companion export log also reports unsupported tangent/lock geometry. Inspection of the stored SLX XML (Table~\ref{tab:slx}) establishes that the three path scenarios use direct workspace inputs, two derivative blocks per signal and unscaled converters (\texttt{Unit=1}), which inherit destination units \cite{mathworksconverter}. The connected prismatic/revolute joints use prescribed motion and computed actuation; force sensing is disabled. This supports metre-scale translational coordinates but does not establish the geometric contact topology or physical calibration. The model is therefore a motion-reference source, not a validated traction or tracking model.
+\begin{figure*}[t]
+\centering
+\IfFileExists{figures/cad_assembly.png}{\includegraphics[width=.49\textwidth]{figures/cad_assembly.png}\hfill\includegraphics[width=.49\textwidth]{figures/cad_drivetrain.png}}{\includegraphics[width=.91\textwidth]{figures/mechanical_layout.pdf}}
+\caption{Robot architecture from the released CAD views \cite{repo}: (a) enclosed assembly and (b) dual roller brushes and drivetrain. The base CAD geometry has third-party provenance. The schematic fallback is not to scale.}\label{fig:robot}
+\end{figure*}
+\begin{table}[t]
+\centering\caption{Documented design inputs}\label{tab:spec}
+\begin{tabular}{@{}lll@{}}\toprule
+Parameter & Value & Basis\\\midrule
+Mass $m$ & 28.01 kg & CAD\\
+Wheel radius $r$ & 30 mm & Script\\
+Reduction $G$; efficiency $\eta$ & 25.3; 0.85 & Design\\
+Input torque & 1 N\,m & Reported nominal\\
+Transmission factor $S$ & 2.25 & Design\\
+Maximum incline & $25^\circ$ & Target\\
+Step / lateral offset & 10 / 50 mm & Targets\\
+Longitudinal speed $V_x$ & 10 m/min & Target\\
+Position accuracy & 1 mm & Target\\
+Auxiliary servo torque & 12 N\,m & Design\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[t]
+\centering\caption{SLX source-level evidence: converter and longitudinal joint block identifiers}\label{tab:slx}
+\begin{tabular}{@{}rrrr@{}}\toprule
+Source (s) & System XML ID & Converter ID & Joint ID\\\midrule
+28 & 3705 & 3101 & 3686\\
+40 & 3715 & 3744 & 3728\\
+47 & 4331 & 4360 & 4344\\\bottomrule
+\end{tabular}
+\end{table}
+\section{Longitudinal Force and Transition Limits}
+\subsection{Contact and transmission}
+Take $x$ positive upslope, with fixed slope $\alpha$ along the path. For longitudinal velocity sign $\sigma\in\{-1,0,1\}$, acceleration $a_x$, external dissipative resistance $R_e$ and internal equivalent drive resistance $R_i$, the required signed wheel force is
+\begin{equation}
+ F_x=ma_x+mg\sin\alpha+\sigma R_e.
+ \label{eq:fx}
+\end{equation}
+Let $\mu$ be the effective friction coefficient and $\beta$ the driven-wheel fraction of total normal load. Under quasi-static normal loading the force bound is
+\begin{align}
+ C(\alpha,\mu,\beta,R_i,T_*)&=\min\left\{\mu\beta mg\cos\alpha,\right.\nonumber\\[-2pt]
+ &\hspace{10mm}\left.\frac{\eta G T_*}{Sr}-R_i\right\},\\
+ |F_x|&\le C.\label{eq:cap}
+\end{align}
+Here $T_*$ is a hypothetical lower bound on continuous torque at the custom gearbox input throughout the operating speed range, including braking. The same conservative magnitude bound is imposed in both directions; it does not identify the actual braking or regenerative behavior. The factor $S$ applies to transmission sizing, not the friction limit. Internal resistance consumes drivetrain capacity without necessarily acting on the glass. The contact model neglects lateral forces and dynamic load transfer; its parameters are not identified by experiment.
+
+For parameter vector $p=(\alpha,\mu,\beta,R_e,R_i,T_*)$, Eqs.~(\ref{eq:fx})--(\ref{eq:cap}) imply an interval of admissible longitudinal acceleration. Given uncertainty set $\mathcal P$, intersect the intervals and an illustrative acceleration cap $A_x$:
+\begin{align}
+ \underline a_\sigma&=\max\left[-A_x,\max_{p\in\mathcal P}\frac{-C(p)-mg\sin\alpha-\sigma R_e}{m}\right],\nonumber\\
+ \overline a_\sigma&=\min\left[A_x,\min_{p\in\mathcal P}\frac{C(p)-mg\sin\alpha-\sigma R_e}{m}\right].\label{eq:abounds}
+\end{align}
+If zero lies outside this interval, the implementation rejects the case as unsuitable for the rest-to-rest planning procedure. At a stationary interval, $\sigma=0$ models the gravity holding load; the adjacent moving intervals are checked separately at their one-sided endpoints. Static friction at rest is treated explicitly only in the tracking model.
+\begin{table}[t]
+\centering\caption{Conditional study inputs (not identified hardware properties)}\label{tab:unc}
+\begin{tabular}{@{}lll@{}}\toprule
+Quantity & Nominal case & Uncertainty range\\\midrule
+$\alpha$ (deg) & 25 & 0--25\\
+$\mu$ & 0.95 & 0.8--1.0\\
+$\beta$ & 0.85 & 0.75--0.90\\
+$R_e$ (N) & 15 & 10--25\\
+$R_i$ (N) & 5 & 0--15\\
+$T_*$ (N\,m) & 0.9 & 0.7--1.0\\
+$A_x$ (m/s$^2$) & 1 & 1\\
+$V_z,A_z$ (source units/s, /s$^2$) & 1.5, 2 & fixed\\
+$V_\theta,A_\theta$ (deg/s, deg/s$^2$) & 10, 60 & fixed\\\bottomrule
+\end{tabular}
+\end{table}
+The 64 vertices of the rectangular set in Table~\ref{tab:unc} suffice for Eq.~(\ref{eq:abounds}): each resistance and torque term is monotone or affine in its uncertain scalar, $\mu\beta$ is monotone, and the expressions $\pm\sin\alpha-\mu\beta\cos\alpha$ are monotone on the specified slope and friction--load ranges. Thus the extrema occur at vertices for this set, not for arbitrary ranges. With the stated values, the uphill moving interval is $[-1,0.296]$ m/s$^2$; the downhill and hold intervals are $[-1,1]$ m/s$^2$ after the illustrative acceleration cap. For example, at $25^\circ$, $\mu\beta=0.6$ gives 149.4 N of traction capacity. Gravity and 25 N of external resistance consume 141.1 N before acceleration. Increasing $R_e$ to 35 N would render steady uphill travel infeasible at this friction--load product. Figure~\ref{fig:env} shows sensitivity to inclination and required input torque.
+\begin{figure*}[t]
+\centering\includegraphics[width=.85\textwidth]{figures/envelope.pdf}
+\caption{Conditional operating envelope: (a) traction-only acceleration with $\mu=0.8$ and $R_e=25$ N; (b) required continuous gearbox input torque at steady motion versus combined external/internal resistance. Horizontal lines in (b) are assumptions/design values, not a measured motor curve.}\label{fig:env}
+\end{figure*}
+\subsection{Motor operating point and mechanical transitions}
+At the target speed, the wheel rotates at 53.1 rpm and the custom gearbox input at 1342 rpm. The documented factored design force 632.86 N implies 18.99 N\,m at the output and requires 0.883 N\,m at 1342 rpm (124.1 W mechanical input). The reported 1 N\,m torque is not known to be continuous at this speed. A ZGA37 variant-specific torque--speed and thermal characterization is necessary before interpreting Eq.~(\ref{eq:cap}) as a hardware guarantee. In particular, the design load implies an equivalent resistance of approximately 165 N above gravity before applying $S$; if entirely external, that requires $\mu\beta\ge1.129$ at $25^\circ$. The uncertainty range in Table~\ref{tab:unc} therefore represents a lower-resistance operating hypothesis, not validation of the original design load.
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/mechanics.pdf}
+\caption{Reduced contact models: incline and local sharp-step geometry. The free-body sketch represents the total normal reaction; the step moment uses the local wheel load.}\label{fig:step}
+\end{figure}
+For a wheel of radius $r$ encountering a sharp step of height $h<r$ on a horizontal surface, the local gravitational moment about the corner is $W\sqrt{2rh-h^2}$ (Fig.~\ref{fig:step}). At $h=10$ mm, the lever arm is 22.36 mm. For an illustrative equal four-wheel load, the moment is 1.54 N\,m per wheel. Without equal loading, it ranges from zero to 6.14 N\,m for a wheel load between zero and the full weight. An additional horizontal hub force $P$ toward the step contributes moment $P(r-h)$, so the static moment condition for positive climbing torque $\tau$ is $\tau+P(r-h)\ge W\sqrt{2rh-h^2}$. This is necessary in the idealized pivot model, not proof of crossing or contact retention. For the lateral mechanism, an ideal rotary linkage with lateral displacement $y(\phi)$ must satisfy $|\Delta y|\ge50$ mm and $|\tau_s|\ge |F_y\,\dd y/\dd\phi|/\eta_s$ by virtual work, where $\eta_s$ is its efficiency. The design torque of 12 N\,m cannot be checked without linkage geometry and load history. These transitions are not modeled as longitudinal rolling phases with known contact.
+\section{Force-Constrained Path Parameterization}
+\subsection{Reference reconstruction and common constraints}
+The repository contains scripts with 28, 40 and 47 s strictly increasing time arrays. A fourth script has non-monotone timestamps and is excluded. The synchronized reference $\mathbf q(u)=[x(u),z(u),\theta(u)]^\top$ is reconstructed with PCHIP \cite{fritsch}; endpoint slopes are set to zero by cubic Hermite interpolation. Here $u$ is source time and $x=s_x x_{\rm src}$. The unscaled SLX connections support the primary metre-scale interpretation, but the model has not been compiled and the joint-frame calibration remains unverified. Accordingly, $s_x\in\{0.01,0.1,1\}$ m/source unit is varied; $z$ remains in source units and $\theta$ in degrees. The auxiliary bounds in Table~\ref{tab:unc} are explicit study assumptions. Common stationary points ($\mathbf q'=0$) divide the path into phases. We retain their path ordering and constrain $0<\dot u\le1$, disallowing compression of the original source clock. All compared same-path methods satisfy the same speed, acceleration and robust force constraints.
+
+Define $w(u)=\dot u^2$. The chain rule gives
+\begin{align}
+ \dot{\mathbf q}&=\mathbf q'\sqrt w,\\
+ \ddot{\mathbf q}&=\mathbf q'' w+\tfrac12\mathbf q' w'.\label{eq:chain}
+\end{align}
+The sign of $x'$ is constant within each non-flat PCHIP interval. Substitute Eq.~(\ref{eq:chain}) in Eq.~(\ref{eq:abounds}) to obtain linear inequalities in $w,w'$ for each interval. For the auxiliary axes use symmetric limits $|\ddot q_j|\le A_j$; for all axes require $(q_j')^2w\le V_j^2$. Common stationary points permit a jump in $w$ between phases while preserving continuous physical velocity. No jerk bound is imposed.
+\subsection{Conservative interval discretization}
+Subdivide each polynomial interval into cells of maximum length $h$ without crossing spline knots. On cell $i$ of width $h_i$, use $y=(u-u_i)/h_i\in[0,1]$ and
+\begin{equation}
+ w(y)=(1-y)w_i+yw_{i+1},\qquad 0\le w_i\le1.
+\end{equation}
+For axis $j$, calculate $M_{ij}=\max_{y\in[0,1]}|q_j'(u_i+h_i y)|$ from the endpoints and the stationary point of the quadratic derivative. The sufficient continuous speed condition is
+\begin{equation}
+ w_i,w_{i+1}\le (V_j/M_{ij})^2\quad(M_{ij}>0).
+\end{equation}
+Let $f(y)=q_j''w+q_j'(w_{i+1}-w_i)/(2h_i)$. This is a quadratic polynomial with coefficients affine in the two endpoint variables. Its degree-two Bernstein coefficients are
+\begin{align}
+ B_0=f(0),\ B_2=f(1),\quad B_1=2f(1/2)-\tfrac12(B_0+B_2).
+\end{align}
+Since $f(y)$ is a convex combination of $B_0,B_1,B_2$ on $[0,1]$, placing all three coefficients in the corresponding acceleration interval guarantees the inequality throughout the cell. Each endpoint is evaluated using its own cell polynomial; this treats acceleration jumps without mixing derivatives from adjacent splines. These sufficient constraints are conservative; their conservatism is investigated by grid refinement.
+
+The physical time of a cell is the exact integral of $1/\sqrt w$:
+\begin{equation}
+ \min_{\{w_i\}}\ J=\sum_i\frac{2h_i}{\sqrt{w_i}+\sqrt{w_{i+1}}}.
+ \label{eq:obj}
+\end{equation}
+The objective is convex (the reciprocal is convex decreasing on positive arguments and the denominator is concave); all discrete constraints are linear. We initialize with feasible constant phase dilation, also solve an LP maximizing the sum of nodal $w$, and refine the better feasible point by conditional-gradient iterations with line search. For feasible $w$ and linear minimizer $v$, $\nabla J(w)^\top(w-v)$ upper-bounds suboptimality on this conservative discrete feasible set. This certificate does not establish continuous-path time optimality. The code uses SciPy HiGHS. The conditional-gradient bound follows from convexity \cite{jaggi}.
+\subsection{Outer relaxation, repair and adaptive exchange}
+Let $\mathcal F_h$ be the set of piecewise affine $w$ satisfying the continuous inequalities on the chosen grid, and $\mathcal B_h$ the Bernstein inner set. Define an outer polytope $\mathcal C_h$ by enforcing the exact speed-squared and acceleration inequalities only at $y=0,1/2,1$ in each cell. Then
+\begin{equation}
+\mathcal B_h\subseteq\mathcal F_h\subseteq\mathcal C_h.
+\end{equation}
+The inequalities in $\mathcal C_h$ are linear in $w_i,w_{i+1}$. Minimize (\ref{eq:obj}) on $\mathcal C_h$ with the same conditional-gradient procedure. If the linear minimization oracle returns $v$ for the gradient at $w_c$, convexity yields the lower bound
+\begin{equation}
+ L_h=J(w_c)-\nabla J(w_c)^\top(w_c-v)\le J_h^*,
+\end{equation}
+where $J_h^*$ denotes the minimum over $\mathcal F_h$. A zero nodal value in an LP initialization is regularized by a small convex mixture with a feasible constant-rate plan before taking gradients.
+
+A collocation solution need not be feasible between nodes. For each cell and axis, evaluate $q_j'^2w_c$ (degree at most five) and $f_j=q_j''w_c+q_j'w_c'/2$ (degree at most two) at endpoints and at the real roots of their derivatives inside the cell. Let $r_v$ denote the maximum ratio of speed magnitude to its limit, and $r_a$ the maximum of the ratios $f_{j,\max}/\overline a_j$ and $f_{j,\min}/\underline a_j$ over all cells and axes, with strictly positive upper and negative lower acceleration bounds. With
+\begin{equation}
+ k=\max\{1,r_v,\sqrt{r_a}\},\qquad w_f=w_c/k^2,
+\end{equation}
+velocity magnitudes scale by $1/k$ and accelerations by $1/k^2$. Since the robust acceleration intervals contain zero, this scaling preserves admissibility and the source-clock cap. It also preserves the path and continuity of physical velocity. Therefore $w_f\in\mathcal F_h$ and
+\begin{equation}
+ L_h\le J_h^*\le U_h=\min\{J(w_b),kJ(w_c)\},\label{eq:bracket}
+\end{equation}
+where $w_b$ is any Bernstein-feasible solution. The bounds apply to the chosen grid, not unrestricted continuous TOPP. The numerical root and LP tolerances preclude interval-arithmetic certification.
+
+Uniform repair is conservative when a single cell has a large violation. To reduce this effect, use an exchange method \cite{reemtsen}: at each iterate find the maximizers of the normalized speed-squared and signed acceleration constraints by polynomial root finding. For every ratio $R(y^*)>1+\epsilon$, append the corresponding linear inequality at $y^*$ to the outer polytope and re-solve. For $b(y)=[1-y,y]^\top$, the speed cut is $(q_j')^2 b^\top w/V_j^2\le1$ and an acceleration cut has coefficient $[q_j''b+q_j'[-1,1]^\top/(2h_i)]/a_{\rm lim}$, with the lower limit negative. All cuts hold on $\mathcal F_h$, so every relaxation remains an outer approximation. At each iteration compute a lower bound from the linear oracle and an upper bound by dilation of the current candidate. Retain the maximum lower and minimum upper bounds across iterations, producing nested numerical brackets even if the individual solver objectives are not monotone. Stop when no normalized violation exceeds $10^{-6}$, or after 12 rounds per phase. Use a $10^{-9}$ extra time-dilation guard. This gives a feasible candidate even at the iteration cap; a small bound gap is a posteriori evidence of solution quality. All reported bounds use floating-point LP and root tolerances, and no jerk or closed-loop error guarantee follows.
+\section{Numerical Evaluation}
+\subsection{Same-path comparisons and discretization}
+The baselines are global dilation, common-stop phase dilation, the Bernstein inner program and one-shot collocation repair. The adaptive procedure uses identical geometry, rate cap and force constraints. The longitudinal trapezoidal lower bound drops auxiliary synchronization and is not an executable full-path baseline. Table~\ref{tab:result} shows that at $h=0.025$ s all three metre-scale paths are within 0.001\% of their same-grid numerical lower bound. Compared with phase dilation, the improvement is 31.8--35.1\%. At $s_x=0.1$ the 28- and 40-s adaptive results are 32.844 and 45.427 s; the 47-s adaptive run was not completed within the evaluation budget and is not reported. The earlier one-shot study covers that case (54.411 s). The solver took 3.4--5.3 s for the three metre-scale fine-grid tests on the test host, with 5--6 maximum exchange rounds per phase. These times are not embedded performance measurements.
+\begin{table}[t]
+\centering\caption{Same-path durations at $h=0.025$ s, $s_x=1$ m/unit (s)}\label{tab:result}
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Source & Phase & One-shot & Exchange $L_h$ & Exchange $U_h$\\\midrule
+28 & 273.34 & 186.411 & 186.35331 & 186.35339\\
+40 & 282.12 & 192.695 & 192.55080 & 192.55089\\
+47 & 449.27 & 291.977 & 291.75684 & 291.75697\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/corrected_motion.pdf}
+\caption{40-s source: earlier one-shot repaired reference and phase dilation. Force ratios use the maximum over all 64 uncertainty vertices.}\label{fig:ref}
+\end{figure}
+\begin{figure*}[t]
+\centering\includegraphics[width=.89\textwidth]{figures/exchange.pdf}
+\caption{40-s grid study: best one-shot/inner feasible result versus adaptive exchange; the initial lower bound is shown for reference. Right: same-grid numerical bracket width. Values are numerical, not exact-arithmetic certificates.}\label{fig:grid}
+\end{figure*}
+At $h=0.2$ s, raw collocation violates the speed limit by 13.18\%. The previous best feasible upper bound was 218.02 s, versus 194.89 s after adaptive cuts (10.6\% reduction), and the numerical bracket narrows from 12.41\% to below 0.001\% (Fig.~\ref{fig:grid}). At $h=0.1$ s the exchange duration is 193.40 s, and at $h=0.05$ s it is 192.67 s. This isolates grid approximation error from constraint conservatism. The corresponding relaxed longitudinal lower bounds for the three metre-scale paths are 174.39, 174.39 and 281.19 s. A separate one-shot ablation at $s_x=0.01$ for the 40-s path gives durations of 42.03, 24.93 and 13.80 s with source-rate caps of 1, 2 and 10, respectively; the cap is a design choice, not a mechanical law. The finer-grid results do not establish actual cycle times.
+\subsection{Force reserve and tracking across the uncertainty box}
+A feasible reference does not guarantee feasible feedback. We use an independent reduced longitudinal plant with signed force clipped to $[-C,C]$ and static/Coulomb resistance. Using the earlier one-shot repaired plans as a fixed benchmark, for each reserve fraction $\rho\in\{0,0.01,0.03,0.05\}$, we replan the 40-s path at $s_x=1$ using $(1-\rho)C$ and simulate the reference at all 64 parameter vertices using the unreserved plant capacity. The controller uses the true slope at each vertex, nominal 15-N moving resistance and ideal state feedback:
+\begin{align}
+ F_c={}&mg\sin\alpha+15\,\mathrm{sgn}(\dot x_r)\nonumber\\
+ &+m(\ddot x_r+12\dot e+16e+32I_e),\\
+ F={}&\mathrm{clip}(F_c,-C,C),\quad \dot I_e=e,
+\end{align}
+where $e=x_r-x$; conditional integration prevents windup. The gains are fixed across all runs, not identified from hardware. A 4-ms integration step is used, with the 3\% reserve case repeated at 2 ms. The actuator model assumes instantaneous force response; no current, wheel-slip dynamics, contact compliance or encoder noise is modeled. A saturated request is not evidence of measured slip.
+\begin{table}[t]
+\centering\caption{Tracking across 64 vertices: worst observed metrics}\label{tab:track}
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+Reserve & Time & Peak $|e|$ & RMS $e$ & Saturated & Peak\\
+(\%) & (s) & (mm) & (mm) & vertices & $|F_c|/C$\\\midrule
+0 & 192.70 & 29.18 & 4.41 & 4 & 1.0401\\
+1 & 192.88 & 27.08 & 4.26 & 4 & 1.0004\\
+3 & 193.69 & 23.98 & 3.97 & 0 & 0.9858\\
+5 & 200.37 & 23.97 & 3.79 & 0 & 0.9633\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:track} shows that a 3\% reserve removes saturation at all tested vertices with a 0.52\% duration increase over zero reserve. A further increase to 5\% provides more force headroom, but raises duration by 3.97\% relative to zero reserve and barely changes worst peak error. The 2-ms repetition gives a worst peak error of 23.97 mm and no saturation. None of the 256 runs satisfies the 1-mm peak target. The main residual error is consistent with the assumed resistance mismatch and finite feedback bandwidth. This is a numerical stress test at fixed vertices, not a proof of robustness of the nonlinear closed-loop plant for all intermediate or time-varying parameters. The results support reserving force for feedback, but do not establish precision control or actual electrical energy use.
+\section{Discussion and Conclusion}
+For the assumed PV-robot model, the available traction rather than nominal transmission torque can determine admissible uphill acceleration. Adaptive exchange reduces conservative timing on coarse grids while the same-grid numerical bracket assesses retiming quality independently of the dilation baseline. All eight completed exchange tests have bracket widths below 0.001\%, and the force-reserve sweep distinguishes reference feasibility from tracking feasibility. In particular, removing force saturation does not establish the position-accuracy target.
+
+The central limitations are the unverified joint-frame and auxiliary-motion calibration, the hypothetical friction/load/resistance and continuous motor-torque envelope, and the absence of contact-aware multibody and hardware measurements. The original design resistance may exceed the assumed traction envelope, so measured brush and rolling resistance, motor torque--speed and thermal data, and driven-wheel normal loads are priority measurements. The 10-mm step and 50-mm lateral-offset specifications remain design targets; the local moment and virtual-work relations are not crossing demonstrations. The identified unsupported CAD import constraints must be resolved before using Simscape as a validation model. The present method and numerical datasets constitute a reproducible conditional assessment, rather than a claim of deployed cleaning efficiency, full-system dynamic feasibility or physical position accuracy.
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
