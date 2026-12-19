@@ -104,4 +104,10 @@ M.~Jaggi, ``Revisiting frank-wolfe: Projection-free sparse convex
   \url{https://proceedings.mlr.press/v28/jaggi13.html}
 \BIBentrySTDinterwordspacing
 
+
+\bibitem{mathworksconverter}
+{MathWorks}, ``Simulink-PS converter,'' 
+  \url{https://www.mathworks.com/help/simscape/ref/simulinkpsconverter.html},
+  accessed Dec. 20, 2026.
+
 \end{thebibliography}

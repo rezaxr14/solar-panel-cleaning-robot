@@ -10,6 +10,7 @@
 6. Verified that the 30:1, 0.5-N m case is traction-limited: 157.25 N drive capacity exceeds the 149.42 N traction limit. The 25.3:1 case cannot sustain uphill motion at the same brush load.
 7. Added the reproducible script and CSV output for the shared-drive retiming validation.
 8. Removed editorial notes and duplicate figures from the manuscript appendix.
+9. Corrected the path-coordinate description using the original MATLAB labels and Simscape audit: the prismatic x/z trajectories are metre-valued, the physical-signal converters apply no scaling, and the angular source is converted from degrees to radians.
 
 ## Remaining technical risks that cannot be resolved by editing
 

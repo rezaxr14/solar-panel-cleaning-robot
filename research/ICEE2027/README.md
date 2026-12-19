@@ -11,7 +11,7 @@ Upload `ICEE2027_V13_Overleaf.zip` to Overleaf and compile `main.tex` with pdfLa
 ## Main engineering results
 - STEP-derived wheel radius: 30 mm.
 - STEP-derived gear stages: 5:1 and 6:1; total reduction: 30:1.
-- The 36 geared-motor operating points in the original report do not meet the 1,592-rpm input speed required for 10 m/min.
+- The 36 geared-motor operating points in the original report do not meet the 1,592-rpm input speed required for 10 m/min. The MATLAB source labels the prismatic x/z trajectories in metres; the Simscape converter applies no scaling and the revolute trajectory is converted to radians.
 - Catalog replacement candidate: A6M60-400H2B1-M17, 400 W, 1.27 N m, 3,000 rpm, 220 V AC.
 - At the assumed 0.5-N m referred brush load, the 30:1 drive requires 0.657 N m at 1,592 rpm (109.6 W).
 - For that brush load, the motor-limited drive-force capacity is 157.25 N and the worst-case tire–glass traction limit is 149.42 N. The path retiming is therefore traction-limited.
