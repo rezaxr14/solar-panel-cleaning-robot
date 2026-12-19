@@ -72,12 +72,23 @@ R.~Nadimi and B.~Mashadi Zamani~Jalayer, ``Solar panel cleaning robot: {CAD},
   20, 2026.
 
 \bibitem{phase2}
-R.~Nadimi and B.~Mashadi Zamani~Jalayer, ``Solar panel cleaner robot: mechatronics project report, phase II,'' University of Tehran, 2026 (in Persian), Fig.~2-2 and Eqs.~2-9--2-18, 2-31--2-47. Available in \cite{repo}.
+------, ``Solar panel cleaner robot: Mechatronics project report, phase ii,''
+  University of Tehran, Faculty of New Sciences and Technologies, Tech. Rep.,
+  2026, in Persian; Fig. 2-2, Eqs. 2-9--2-18 and 2-31--2-47. Archived in the
+  project repository,
+  \url{https://github.com/rezaxr14/solar-panel-cleaning-robot/tree/main/WORD-PDF-Docs}.
 
-\bibitem{mathworksconverter}
-{MathWorks}, ``Simulink-ps converter,''
-  \url{https://www.mathworks.com/help/simscape/ref/simulinkpsconverter.html},
-  accessed Dec. 20, 2026.
+\bibitem{a6motor}
+{StepperOnline}, ``A6m60-400h2b1-m17: 400-w ac servo motor datasheet,''
+  \url{https://www.omc-stepperonline.com/a6-series-400w-rs485-ac-servo-motor-kit-3000rpm-1-27nm-w-brake-17-bit-absolute-encoder-ip67-a6-rs400h2b1-m17},
+  rated torque 1.27 N m, rated speed 3000 rpm, rated current 2.51 A, 17-bit
+  encoder; accessed Dec. 20, 2026.
+
+\bibitem{a6drive}
+------, \emph{A6-RS Servo Drive User Guide}, StepperOnline, a6-400RS rated
+  output current and external braking-resistor specifications; accessed Dec.
+  20, 2026.
+  \url{https://www.omc-stepperonline.com/download/A6-RS_series_servo_drive_manual.pdf}.
 
 \bibitem{fritsch}
 F.~N. Fritsch and J.~Butland, ``A method for constructing local monotone
@@ -92,10 +103,5 @@ M.~Jaggi, ``Revisiting frank-wolfe: Projection-free sparse convex
   no.~1, 2013, pp. 427--435. [Online]. Available:
   \url{https://proceedings.mlr.press/v28/jaggi13.html}
 \BIBentrySTDinterwordspacing
-
-\bibitem{reemtsen}
-R.~Reemtsen and J.-J. R\"uckmann, Eds., \emph{Semi-Infinite Programming}, ser.
-  Nonconvex Optimization and Its Applications.\hskip 1em plus 0.5em minus
-  0.4em\relax Springer, 1998, vol.~25.
 
 \end{thebibliography}
