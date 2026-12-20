@@ -47,7 +47,7 @@ jobs:
           cd research/ICEE2027/overleaf
           if grep -Fq 'Overfull \hbox' main.log; then
             echo "LaTeX produced an overfull box:"
-            grep -nF 'Overfull \\hbox' main.log
+            grep -nF 'Overfull \hbox' main.log
             exit 1
           fi
           if grep -Eq 'LaTeX Warning: (Citation .* undefined|Reference .* undefined)|There were undefined references' main.log; then
