@@ -14,7 +14,7 @@ This folder is the current working source for the ICEE 2027 manuscript. It conta
 4. The generated `main.bbl` is included. If references change, run BibTeX and compile twice.
 
 ## Automatic GitHub refresh
-The repository workflow `.github/workflows/icee-overleaf-build.yml` refreshes the source archive, `preview.pdf` and `ICEE2027_first_page.docx` whenever a file in this folder changes. For a source update, edit the files in this folder or replace the source archive; the workflow packages the current source, compiles the paper, regenerates the first-page Word companion, and commits the refreshed artifacts. Generated artifacts do not trigger an endless rebuild.
+The repository workflow `.github/workflows/icee-overleaf-build.yml` refreshes the source archive, `preview.pdf` and `ICEE2027_first_page.docx` whenever a file in this folder changes. For each source push it packages the current source, compiles the paper, runs `validate_v18.py` against figure references, citations, final-design retiming, marker-spacing, controller and step-transition data, regenerates the first-page Word companion, checks that all three deliverables are non-empty, and commits the refreshed artifacts. Temporary `.tmp` files are removed. Generated artifact commits do not trigger an endless rebuild.
 
 ## V18 engineering changes
 - Final selected candidate: 35:1 (5×7) drivetrain with a 0.60 N m aggregate brush-load scenario; the 30:1 / 0.50 N m configuration remains the baseline.

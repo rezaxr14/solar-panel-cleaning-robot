@@ -1,61 +1,60 @@
-# ICEE 2027 submission readiness
+# ICEE 2027 submission readiness — V18
 
 ## Venue and schedule
 
 - **Venue:** 35th International Conference on Electrical Engineering (ICEE 2027), Shahed University, Tehran, Iran.
 - **Dates:** 18–20 May 2027.
-- **Relevant topic:** Control Engineering (the call lists Control Engineering among the conference topics).
+- **Relevant topic:** Control Engineering.
 - **Published full-paper deadline:** 11 December 2026.
 - **Published notification date:** 19 February 2027.
 - **Published final-paper deadline:** 12 March 2027.
-- **Current status (20 December 2026):** the announced initial full-paper deadline has passed. No official extension or reopened submission window has been verified. If no initial paper was submitted, the authors must obtain explicit confirmation from the conference secretariat before expecting a late submission to be accepted. The final-paper deadline is not a substitute for the initial submission deadline.
-- **Conference portal:** https://iceeconf.ir/2027 (the page could not be independently loaded during this preparation pass).
+- **Status as of 20 December 2026:** the announced initial full-paper deadline has passed. No official extension or reopened submission window has been verified. If no initial paper was submitted, obtain written confirmation from the conference secretariat before expecting a late submission to be accepted. The final-paper deadline is not a substitute for the initial submission deadline.
+- **Conference portal:** https://iceeconf.ir/2027. Its current submission status and any extension must be confirmed directly with the organizers.
 
-The schedule and topic information above are from the ICEE 2027 call circulated by the conference account and Shahed University affiliates. See the linked source records in the assistant response and verify any extension directly with the organizers.
+The schedule and topic information above reflect the conference call records retained during preparation. Reconfirm all dates and requirements with the organizers before upload.
 
-## Format precedent — not yet confirmed for 2027
+## Format precedent — not confirmed for 2027
 
-The archived official ICEE 2026 author instructions state:
+The archived official ICEE 2026 author instructions stated that:
+- standard papers were limited to six pages, with additional pages accepted up to ten pages for a fee;
+- English papers had Word and LaTeX templates;
+- when LaTeX was used, the first page also had to be uploaded as a Word file.
 
-- papers may be submitted in English or Persian;
-- maximum standard length is six pages;
-- additional pages are accepted up to ten pages for 2,000,000 IRR per extra page;
-- English papers have Word US-letter/A4 templates and a LaTeX template;
-- when LaTeX is used, the first page must also be uploaded as a Word file.
+These are **2026 instructions**, not verified 2027 rules. Confirm the 2027 template, paper-size setting, page limit, extra-page fees, first-page Word requirement, similarity threshold, copyright form and PDF validation steps before submission.
 
-These are **2026 instructions**, not verified 2027 rules. Confirm the 2027 page limit, extra-page fee, current LaTeX template, first-page Word requirement and any PDF-checking/copyright steps before upload.
+## Current V18 manuscript package
 
-## Current prepared files
+- **Main source:** `main.tex` — V18, titled *Shared-Drive Co-Design and Simulation-Based Motion Control of an Inclined Photovoltaic Cleaning Robot*.
+- **Compiled preview:** `preview.pdf` — 11 pages in the current archival build. It includes the technical paper and additional mechanical/CAD/animation illustrations after the references. Do not assume this page count complies with the 2027 submission limit.
+- **Overleaf source archive:** `ICEE2027_Overleaf.zip` — source files, bibliography, IEEE class/style, figures, scripts and numerical outputs.
+- **First-page Word companion:** `ICEE2027_first_page.docx` — regenerated from the current LaTeX title, author block, abstract and keywords.
+- **Bibliography:** `references.bib` and generated `main.bbl`.
+- **Technical audit:** `TECHNICAL_AUDIT_V18.md`.
+- **Internal peer review:** `V18_PEER_REVIEW.md`.
+- **Hardware test requirements:** `PROTOTYPE_VALIDATION_PLAN.md`.
+- **Automated consistency check:** `python validate_v18.py`; the GitHub Actions build runs it before refreshing the Word/PDF artifacts.
 
-- `main_submission.pdf`: seven-page US-letter submission candidate, without the archival Figure 8 page.
-- `main_submission.tex`: source for that candidate.
-- `main.pdf`: eight-page archival version retaining Figure 8 at the end; do not upload unless the conference explicitly accepts it as part of the paper.
-- `main.tex`: complete source for the archival version.
-- `ICEE2027_first_page.docx`: first-page Word companion, prepared to match the LaTeX title, author block, abstract and keywords.
-- `TECHNICAL_AUDIT_V14.md`: numerical and source consistency checks.
-- `PROTOTYPE_VALIDATION_PLAN.md`: measurements required before hardware claims.
-
-Under the 2026 precedent, the seven-page candidate would be one page over the six-page standard and would incur one extra-page fee if the same rule applies in 2027. A six-page version has not been asserted as the official 2027 requirement.
+The older `main_submission.pdf` / `main_submission.tex` references in prior readiness notes are not the current V18 package. Use the files listed above as the current source of truth.
 
 ## Portal metadata draft
 
-- **Title:** Shared-Drive Design and Motion Control of an Inclined Photovoltaic Cleaning Robot
+- **Title:** Shared-Drive Co-Design and Simulation-Based Motion Control of an Inclined Photovoltaic Cleaning Robot
 - **Authors:** Reza Nadimi; Behrad Mashadi Zamani Jalayer; Alireza Rezaee
 - **Affiliation:** Department of Mechatronics, School of Intelligent Systems, College of Interdisciplinary Science and Technology, University of Tehran, Tehran, Iran
 - **Corresponding author:** Dr. Alireza Rezaee — arrezaee@ut.ac.ir
 - **Suggested topic:** Control Engineering
-- **Keywords:** photovoltaic cleaning robot; drivetrain sizing; traction constraints; path parameterization; semi-infinite optimization
+- **Keywords:** photovoltaic cleaning robot; shared drivetrain; traction constraints; path retiming; disturbance observer; absolute-position correction
 
 ## Required author decisions before submission
 
-1. Confirm that the paper was not already submitted by 11 December 2026. If it was not, ask the secretariat whether late initial submissions are accepted; do not assume the March final-paper date permits a new submission.
+1. Confirm whether an initial paper was submitted by 11 December 2026. If not, ask the secretariat whether late initial submissions are accepted; do not assume the March final-paper date permits a new submission.
 2. Confirm author names, order, affiliations, corresponding-author email and approval from every coauthor.
-3. Confirm the 2027 template, page count, extra-page fees, first-page Word requirement, similarity threshold, copyright form and any PDF validation system.
-4. Confirm that the source-derived geometry may be used. The project README identifies the base chassis CAD as originating from an unknown third party. CAD renders were removed from the manuscript; the paper disclaims authorship of that base geometry. Confirm that reporting extracted dimensions from the modified STEP assembly is acceptable and add any attribution the original source requires.
+3. Confirm the 2027 template, page count, extra-page fees, first-page Word requirement, similarity threshold, copyright form and PDF validation system.
+4. Confirm that source-derived geometry may be used. The base chassis CAD is identified elsewhere in the project as originating from an unknown third party. The manuscript avoids claiming authorship of that base geometry; confirm whether extracted dimensions from the modified STEP assembly require attribution.
 5. Run the conference's required similarity check and verify the manuscript is unpublished and not under review elsewhere.
 6. Confirm funding, conflict-of-interest and acknowledgments statements. None have been invented in this draft.
 7. If accepted, prepare the final paper and copyright/registration documents using the current 2027 instructions, then ensure at least one author can present the paper in person.
 
 ## Scientific scope statement
 
-The A6 servo is a catalog candidate, the 0.5 N m brush torque and wheel–glass parameters are design assumptions, and all tracking results are reduced-order simulations. The paper does not claim a built prototype, measured cleaning yield, measured brush torque, measured traction coefficient or hardware tracking accuracy. The proposed prototype tests are documented separately in `PROTOTYPE_VALIDATION_PLAN.md`.
+The 35:1 drivetrain and A6M80-750H2B1-M17 servo with A6-750RS drive are catalog/design candidates, not a purchased or tested assembly. The 0.60 N m aggregate brush torque is the selected design scenario; 0.50 N m / 30:1 remains the baseline. Wheel–glass friction, driven-wheel load share and the 0.7 N m usable-torque floor are assumptions pending measurement. Tracking, retiming and obstacle-transition results are numerical/simulation results. No physical prototype performance, measured cleaning yield, measured brush torque, measured traction coefficient or hardware tracking accuracy is claimed.

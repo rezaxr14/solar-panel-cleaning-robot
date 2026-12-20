@@ -1,5 +1,5 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{amsmath,amssymb,graphicx,booktabs,array,cite,url,balance}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,cite,url,flushend}
 \def\UrlBreaks{\do\/\do-\do\_}
 \newcommand{\dd}{\mathrm{d}}
 \newcommand{\sgn}{\mathrm{sgn}}
@@ -266,7 +266,6 @@ An independent two-pass reachability baseline following the structure of TOPP-RA
 
 The reserved acceleration intervals for all three velocity signs are identical for the 30:1, 0.50-N\,m baseline and the selected 35:1, 0.60-N\,m design. In both cases the uphill limit is 0.136 m/s$^2$; the remaining bounds are set by the kinematic acceleration cap. We reran the fine-grid optimizer with the selected 35:1 transmission and 0.60-N\,m brush load; it returns the same traversal times and numerical brackets as the baseline because the reserved longitudinal envelopes coincide. The path results below therefore correspond to the final high-load design, not an extrapolation from the baseline.
 
-\balance
 \subsection{Encoder-based feedback and absolute position correction}
 For the 35:1 transmission, the aggregate brush torque varies between 0.35 and 0.60 N\,m with a 7-s period, and external resistance varies within its assumed 10--25 N range with an 11-s period. The controller uses the worst-case brush load when limiting force. We compare against filtered PID with the same force governor, reference preview, encoder-delay compensation and back-calculation anti-windup. Both controllers are tuned on 12 independent interior calibration cases with nominal and variable-load conditions, using 12 gain combinations per method and minimizing worst peak position error with a speed-violation penalty. The selected PID gains are $k_p=400$ s$^{-2}$, $k_d=35$ s$^{-1}$, $k_i=2000$ s$^{-3}$ and velocity-filter bandwidth 100 s$^{-1}$. The observer uses $k_p=900$, $k_d=65$ and bandwidth $b=65$ s$^{-1}$, following the structure of \cite{gao}. Evaluation uses the same 96 mechanical cases for both controllers (64 vertices and 32 interior samples). All settings are fixed for the evaluation.
 
