@@ -40,7 +40,7 @@ The manuscript also needed a reproducible description of the disturbance observe
 
 **V18 concern:** The numerical bracket applied to the selected piecewise-affine squared-speed grid, not to an unrestricted continuous-time optimum.
 
-**V19 action:** The manuscript retains the same-grid qualification and the floating-point nature of the numerical result. The 0.000042% value is not presented as a continuous-time global-optimality certificate.
+**V19 action:** Adaptive exchange, 17-point fixed collocation, and an independent two-pass reachability implementation were recomputed on the selected 35:1 / 0.60-N m force envelope at 0.20-s and 0.05-s grid resolutions. Their durations, numerical gaps, row counts, and wall-clock runtimes are now compared in a dedicated table. The paper states explicitly that adaptive exchange is not the fastest solver; its advantage is a tighter same-grid numerical bound with fewer constraints than dense fixed collocation. The 0.000042% fine-grid value is not presented as a continuous-time global-optimality certificate.
 
 ### 6. Motor and braking assumptions needed clearer separation
 
