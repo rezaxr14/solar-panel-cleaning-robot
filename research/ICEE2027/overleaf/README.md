@@ -1,42 +1,46 @@
-# ICEE 2027 — Overleaf project (V18)
+# ICEE 2027 — Manuscript source package (V19)
 
-**Main file:** `main.tex`  
-**Full Overleaf source archive:** `ICEE2027_Overleaf.zip`  
+**Main manuscript:** `main.tex`  
+**Overleaf source archive:** `ICEE2027_Overleaf.zip`  
 **Compiled preview:** `preview.pdf`  
 **First-page Word companion:** `ICEE2027_first_page.docx`
 
-This folder is the current working source for the ICEE 2027 manuscript. It contains the complete LaTeX project, IEEE class/style, all current and historical figures, scripts, numerical outputs, and review/validation records. Current technical figures are placed in the relevant sections. Earlier mechanical/CAD/animation figures and the superseded observer-ablation plot remain after the references; no figure assets have been deleted.
+The manuscript is organized around one research problem: allocating a shared motor's finite torque between photovoltaic-brush loading and wheel traction, then using the resulting force envelope in path retiming and longitudinal feedback control.
 
-## Compile in Overleaf
-1. Download `ICEE2027_Overleaf.zip` from this folder and upload it to Overleaf.
-2. Set `main.tex` as the main document.
-3. Select **pdfLaTeX**.
-4. The generated `main.bbl` is included. If references change, run BibTeX and compile twice.
+## Manuscript scope
 
-## Automatic GitHub refresh
-The repository workflow `.github/workflows/icee-overleaf-build.yml` refreshes the source archive, `preview.pdf` and `ICEE2027_first_page.docx` whenever a file in this folder changes. For each source push it packages the current source, compiles the paper, runs `validate_v18.py` against figure references, citations, final-design retiming, marker-spacing, controller and step-transition data, regenerates the first-page Word companion, checks that all three deliverables are non-empty, and commits the refreshed artifacts. Temporary `.tmp` files are removed. Generated artifact commits do not trigger an endless rebuild.
+V19 contains three connected contributions:
 
-## V18 engineering changes
-- Final selected candidate: 35:1 (5×7) drivetrain with a 0.60 N m aggregate brush-load scenario; the 30:1 / 0.50 N m configuration remains the baseline.
-- Re-ran the fine-grid path optimizer for the final 35:1 design; results are archived in `shared_retime_v17.csv`.
-- Removed the superseded fixed-drag observer ablation from the main results. Its figure remains after the references; the main controller comparison is the independently tuned PID versus disturbance observer.
-- Added absolute-marker spacing sensitivity from 0.25 to 1.00 m (`marker_spacing_v18.csv`).
-- Added ISO 6336-2 and ISO 6336-3 references. Lewis/Hertz calculations are explicitly preliminary screens, not gear ratings.
-- Quantified the 558 J gravitational energy released over a 4.8 m downhill stroke; braking-resistor thermal duty remains a hardware validation item.
-- Updated `engineering_v17.py` so STEP face-width extraction accepts either the original ZIP archive or the repository's `MATLAB/` directory.
+1. A branch-coupled drivetrain model and discrete gear-ratio selection for the stated brush-load and motor-torque scenarios.
+2. Force-constrained path retiming using a piecewise-affine squared path rate and polynomial-extrema constraints.
+3. A longitudinal disturbance-observer controller, a matched filtered-PID comparison, and simulated absolute-marker correction under encoder-scale and load disturbances.
 
-## Reproducibility
-Install `requirements.txt`. From this directory:
+The manuscript reports numerical simulation results only. It does not claim prototype performance, qualified gear strength, step-crossing capability, measured cleaning yield, or measured energy per cleaned area. The 35:1 second-stage gear is a proposed ratio/packaging design; material-specific strength and fatigue qualification remain outside the paper's scope.
+
+## Overleaf package
+
+The source archive is intentionally limited to the files required to compile the article:
+
+- `main.tex`
+- `references.bib` and the compiled `main.bbl`
+- `IEEEtran.cls` and `IEEEtran.bst`
+- Only the figure assets referenced in the manuscript
+
+Review notes, audit documents, development scripts, numerical CSVs, and historical illustrations remain in the GitHub research directory and are not placed in the Overleaf ZIP.
+
+## Build and validation
+
+The GitHub Actions workflow compiles the manuscript first, creates the minimal Overleaf archive from the compiled source, runs `validate_v19.py`, regenerates the first-page Word companion, and refreshes `preview.pdf`. The workflow commits the three generated deliverables to the `research/icee2027` branch.
+
+## Reproduction
+
+Install the packages in `requirements.txt`. From this directory:
 
 ```bash
-python engineering_v17.py /path/to/solar-panel-cleaning-robot
 python validate_shared_retime_v17.py
 python marker_spacing_v18.py
 python run_feedback_v17.py
-python validate_v18.py
+python validate_v19.py
 ```
 
-`engineering_v17.py` can also run without an argument; it then uses the archived 30/40 mm face-width inputs. To re-extract widths, pass the cloned repository root containing `MATLAB/` or the original STEP ZIP archive.
-
-## Scope
-All performance values are numerical results, not physical measurements. The 35:1 gear is a proposed redesign; its material-specific ISO 6336 rating, shaft/bearing loads, lubrication and torque limit remain to be completed. The obstacle mode assumes a feasible force allocation and requires a full contact simulation or prototype test. The marker detector is proposed, not a selected or tested device. The combined tracking stress condition does not meet the 1 mm target in every case (80/96 pass).
+The numerical scripts and source datasets remain available in this repository; they are not bundled into the Overleaf upload archive.
