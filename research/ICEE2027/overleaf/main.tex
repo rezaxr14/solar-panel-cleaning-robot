@@ -11,7 +11,7 @@ College of Interdisciplinary Science and Technology, University of Tehran, Tehra
 \begin{document}
 \maketitle
 \begin{abstract}
-A photovoltaic cleaning robot driven by a shared wheel--brush motor must allocate finite actuator torque between cleaning and traction. This paper develops a force-constrained drivetrain and motion-control framework for a 28.01-kg robot operating on inclines up to $25^\circ$. For an aggregate brush torque of 0.60 N\,m, a $35{:}1$ two-stage transmission provides a factored steady-uphill operating point of 0.647 N\,m at 1,857 rpm (125.8 W) at 10 m/min and a reserved uphill acceleration limit of 0.136 m/s$^2$. Adaptive path retiming with polynomial-extrema constraint exchange reduces the 40-s reference traversal to 193.544 s, 31.4\% below phase-wise time dilation; the same-grid relative gap is 0.000042\%. In a 96-case longitudinal simulation study, an extended-state disturbance observer reduces nominal worst-case position error from 2.881 to 0.690 mm relative to a separately tuned filtered PID controller. Absolute-marker correction reduces the worst nominal error under 500-ppm encoder scale error from 2.454 to 0.690 mm; under combined load, lag, noise, delay and scale-error stress, 80 of 96 cases satisfy a 1-mm target. A separate 10-mm step-transition screen couples pivot contact, assisting-wheel traction and the shared torque budget: the 0.7-N\,m torque-floor case has no feasible assist interval with the 0.60-N\,m brush load in the tested 25-degree cases, while brush disengagement admits a 41.3--45.7-N interval in a low-load, high-friction case. Preliminary Lewis/Hertz tooth-demand estimates are reported for both gearbox stages without inferring a material safety factor. The results establish a simulation-based design candidate; physical drivetrain qualification and experimental validation are outside the present study.
+A photovoltaic cleaning robot driven by a shared wheel--brush motor must allocate finite actuator torque between cleaning and traction. This paper develops a force-constrained drivetrain and motion-control framework for a 28.01-kg robot operating on inclines up to $25^\circ$. For an aggregate brush torque of 0.60 N\,m, a $35{:}1$ two-stage transmission provides a factored steady-uphill operating point of 0.647 N\,m at 1,857 rpm (125.8 W) at 10 m/min and a reserved uphill acceleration limit of 0.136 m/s$^2$. Adaptive path retiming with polynomial-extrema constraint exchange reduces the 40-s reference traversal to 193.544 s, 31.4\% below phase-wise time dilation; the same-grid relative gap is 0.000042\%. In a 96-case longitudinal simulation study, an extended-state disturbance observer reduces nominal worst-case position error from 2.881 to 0.690 mm relative to a separately tuned filtered PID controller. Absolute-marker correction reduces the worst nominal error under 500-ppm encoder scale error from 2.454 to 0.690 mm; under combined load, lag, noise, delay and scale-error stress, 80 of 96 cases satisfy a 1-mm target. A separate 10-mm step-transition screen couples pivot contact, assisting-wheel traction and the shared torque budget: the 0.7-N\,m torque-floor case has no feasible assist interval with the 0.60-N\,m brush load in the evaluated 25-degree cases, while brush disengagement admits a 41.3--45.7-N interval in a low-load, high-friction case. Preliminary Lewis/Hertz tooth-demand estimates are reported for both gearbox stages without inferring a material safety factor. The results establish a simulation-based design candidate; physical drivetrain qualification and experimental validation are outside the present study.
 \end{abstract}
 \begin{IEEEkeywords}
 photovoltaic cleaning robot, shared drivetrain, traction constraints, force-constrained path retiming, disturbance observer
@@ -161,11 +161,13 @@ Y=\pi\left(0.154-\frac{0.912}{z_p}\right).
 \end{equation}
 The pitch-point line-contact estimate is
 \begin{equation}
-p_0=\sqrt{\frac{F_nE'}{\pi bR'}},\quad
-F_n=\frac{F_t}{\cos20^\circ},\quad
-E'=\frac{E}{2(1-\nu^2)},\quad
+\begin{align}
+p_0&=\sqrt{\frac{F_nE'}{\pi bR'}},\qquad
+F_n=\frac{F_t}{\cos20^\circ},\\
+E'&=\frac{E}{2(1-\nu^2)},\qquad
 R'=\frac{r_pr_g\sin20^\circ}{r_p+r_g}.
 \label{eq:hertz}
+\end{align}
 \end{equation}
 The calculation assumes $E=210$ GPa, $\nu=0.30$, a 20-degree pressure angle and the full CAD-derived face widths; a 50\% effective-width case is retained as a sensitivity. The motor-torque cases are the assumed 0.70-N\,m usable-torque floor, 2.39-N\,m nameplate rated torque and 8.36-N\,m catalog peak torque. The brush branch is set to 0.60 N\,m for the cleaning-mode estimates. Table~\ref{tab:gearstress} reports the full-width demands for the selected 7:1 second stage.
 \begin{table}[t]
@@ -195,23 +197,26 @@ At the nameplate rated torque, the estimated pitch-point pressures are approxima
 \subsection{10-mm obstacle-transition force screen}
 The wheel-step calculation is kept separate from the path-retiming contribution. It examines a 30-mm-radius wheel negotiating a 10-mm step on a 25-degree incline. The initial pivot angle is $\phi_0=\cos^{-1}((r-h)/r)=48.2^\circ$. A prescribed rest-to-rest cubic pivot motion is
 \begin{equation}
-q(s)=\phi_0(3s^2-2s^3),\quad
-\dot q=\frac{\phi_0(6s-6s^2)}{T},\quad
-\ddot q=\frac{\phi_0(6-12s)}{T^2},
+\begin{align}
+q(s)&=\phi_0(3s^2-2s^3),\qquad
+\dot q=\frac{\phi_0(6s-6s^2)}{T},\\
+\ddot q&=\frac{\phi_0(6-12s)}{T^2}.
 \label{eq:steptrajectory}
-\end{equation}
+\end{align}
 where $s=t/T$ and $\phi=\phi_0-q$. For a local supported-mass fraction $\lambda$, the wheel-contact tangential and normal demands before hub assistance are
 \begin{equation}
-F_{t,0}=\lambda m r\ddot q+\lambda mg\sin(\alpha+\phi),\quad
-N_0=\lambda mg\cos(\alpha+\phi)-\lambda mr\dot q^2.
+\begin{align}
+F_{t,0}&=\lambda m r\ddot q+\lambda mg\sin(\alpha+\phi),\\
+N_0&=\lambda mg\cos(\alpha+\phi)-\lambda mr\dot q^2.
 \label{eq:stepcontact}
-\end{equation}
+\end{align}
 A constant assistance force $P$ modifies these to $F_t=F_{t,0}-P\cos\phi$ and $N=N_0+P\sin\phi$. The local wheel torque is screened as $\tau_\ell=I_\ell\ddot q+rF_t$, with $I_\ell=0.25\lambda mr^2$ as an explicit equivalent-inertia assumption. The remaining wheels must supply
 \begin{equation}
-F_a=(1-\lambda)m\left(g\sin\alpha+a_x\right)+R_e+P,\quad
-a_x=r(\cos\phi\,\ddot q+\sin\phi\,\dot q^2).
+\begin{align}
+F_a&=(1-\lambda)m\left(g\sin\alpha+a_x\right)+R_e+P,\\
+a_x&=r(\cos\phi\,\ddot q+\sin\phi\,\dot q^2).
 \label{eq:stepassist}
-\end{equation}
+\end{align}
 At every sampled point, the force $P$ must satisfy positive contact normal, the reserved contact-friction cone $|F_t|\leq0.97\mu N$, the remaining-wheel traction limit $|F_a|\leq0.97\mu(1-\lambda)mg\cos\alpha$, and the shared-drive torque allocation $|\tau_\ell|+r|F_a|\leq T_{w,\max}$. The corresponding reserved wheel-output torque limit is
 \begin{equation}
 T_{w,\max}=0.97r\left[\frac{\eta G}{Sr}\left(T_m-\frac{S T_b}{G_1\eta_1}\right)-R_i\right].
@@ -243,7 +248,7 @@ Brush engaged & 2.39 & 0.60 & 41.3--45.7 & Yes\\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figures/step_shared_v20.pdf}
-\caption{Shared-drive step-screen feasibility for the 0.7-N\,m torque-floor case at a 1-s pivot and 25\% local load. Green cells indicate a nonempty constant-assist interval; brush disengagement restores feasibility only in the lower-drag/higher-friction part of the tested envelope.}
+\caption{Shared-drive step-screen feasibility for the 0.7-N\,m torque-floor case at a 1-s pivot and 25\% local load. Green cells indicate a nonempty constant-assist interval; brush disengagement restores feasibility only in the lower-drag/higher-friction part of the evaluated envelope.}
 \label{fig:stepscreen}
 \end{figure}
 
