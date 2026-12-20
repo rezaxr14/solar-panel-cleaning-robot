@@ -234,15 +234,26 @@ For the disturbance observer, let $y_c$ be the marker-corrected encoder position
 \dot{\hat{d}}&=b^3e_x,
 \label{eq:eso}
 \end{align}
-where $\hat{F}$ is a first-order estimate of drive force, $\hat{H}=mg\sin\hat{\alpha}$, $\hat{R}\in[10,25]$ N is the estimated dissipative resistance, and $\hat{d}\in[-2,2]$ m/s$^2$ is the estimated acceleration disturbance. Resistance adaptation is enabled for $|\hat v|>0.025$ m/s and is bounded to the assumed resistance interval. The observer bandwidth is $b=65$ s$^{-1}$. Its force command is
+The force estimate obeys $\tau_{\hat F}\dot{\hat F}=F_c-\hat F$ with $\tau_{\hat F}=30$ ms. The grade estimate is $\hat H=mg\sin\hat\alpha$, with a bounded $0.15^\circ$ bias in the simulated cases. The resistance estimate is constrained to $\hat R\in[10,25]$ N and is adapted, when $|\hat v|>0.025$ m/s, according to $\dot{\hat R}=-5m\hat d\,\operatorname{sgn}(\hat v)$ before projection onto that interval. The acceleration-disturbance estimate is constrained to $\hat d\in[-2,2]$ m/s$^2$. The observer bandwidth is $b=65$ s$^{-1}$. Its unconstrained force command is
 \begin{equation}
 F_c^\star=\hat{H}+\hat{R}\sigma_r+
 m\!\left[a_r(t+T_p)+k_d(v_r-\hat v)+k_p(x_r-y_c)-\hat d\right],
 \label{eq:observer_control}
 \end{equation}
-where $T_p=30$ ms and $\sigma_r$ is the sign of the preview velocity (or preview acceleration near a stop). A velocity governor and the force bound $C$ are applied to $F_c^\star$ before it reaches the plant. The observer gains are $k_p=900$ s$^{-2}$ and $k_d=65$ s$^{-1}$.
+where $T_p=30$ ms and $\sigma_r$ is the sign of the preview velocity (or preview acceleration near a stop). The command is first projected into a velocity-governor interval and then saturated by the reserved force capacity $C$. The governor bounds are
+\begin{align}
+F_v^-&=F_{\mathrm{ff}}-ma_g(v_g+\hat v),&
+F_v^+&=F_{\mathrm{ff}}+ma_g(v_g-\hat v),\\
+F_{\mathrm{ff}}&=\hat H+\hat R\sigma_r-m\hat d,
+\end{align}
+with $v_g=0.152$ m/s and $a_g=30$ m/s$^2$. The observer gains are $k_p=900$ s$^{-2}$ and $k_d=65$ s$^{-1}$.
 
-The filtered PID baseline uses the same preview, velocity governor, force bound and actuator model. Its velocity estimate is obtained from a filtered encoder difference with 100-s$^{-1}$ bandwidth; the gains are $k_p=400$ s$^{-2}$, $k_d=35$ s$^{-1}$ and $k_i=2000$ s$^{-3}$, with back-calculation anti-windup. Both controllers are tuned on 12 independent calibration cases using 12 candidate gain combinations per method and are evaluated on the same 96 mechanical cases. All gains and limits are fixed during evaluation.
+The filtered PID baseline uses the same preview, velocity governor, force bound and actuator model. Its velocity estimate is obtained from a filtered encoder difference with 100-s$^{-1}$ bandwidth. Its force command is
+\begin{equation}
+F_{c,\mathrm{PID}}^\star=\hat H+17.5\sigma_r+
+m\!\left[a_r(t+T_p)+k_d(v_r-\hat v_f)+k_p(x_r-y_c)+k_i I\right],
+\end{equation}
+where $\hat v_f$ is the filtered encoder velocity and $I$ is the anti-windup integral state. The gains are $k_p=400$ s$^{-2}$, $k_d=35$ s$^{-1}$ and $k_i=2000$ s$^{-3}$; back-calculation is applied when the force command saturates. Both controllers are tuned on 12 independent calibration cases using 12 candidate gain combinations per method and are evaluated on the same 96 mechanical cases. All gains and limits are fixed during evaluation.
 
 Even with perfect tracking in motor-encoder coordinates, a scale error $\epsilon$ produces an absolute displacement error $|x_r\epsilon/(1+\epsilon)|$ \cite{borenstein}. We correct this using absolute markers spaced at $L=0.25$ m. At a marker event, the sensor reports the known marker coordinate $x_k$ and latches the encoder reading $y_k$. The offset target is $c_k=x_k-y_k$ and is filtered with time constant $\tau_c=50$ ms:
 \begin{equation}
