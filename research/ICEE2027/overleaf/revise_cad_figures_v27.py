@@ -130,10 +130,10 @@ def rasterize_pdf(path, dpi=240):
 def fig1():
     # Keep the original schematic and original CAD drivetrain image. The
     # completed-robot render is deliberately not included in this figure.
-    fig=plt.figure(figsize=(7.05,4.95),facecolor="white")
+    fig=plt.figure(figsize=(7.05,5.95),facecolor="white")
 
     schematic=rasterize_pdf(FIG/"alternatives"/"fig1_v2_schematic.pdf")
-    a=fig.add_axes([.025,.635,.95,.335])
+    a=fig.add_axes([.025,.535,.95,.45])
     a.imshow(schematic,interpolation="antialiased")
     clean(a)
     # Box only the two-stage gear set. The arrow exits to the right toward
@@ -145,7 +145,7 @@ def fig1():
                annotation_clip=False)
 
     drivetrain=Image.open(FIG/"cad_drivetrain.png").convert("RGB")
-    b=fig.add_axes([.035,.385,.93,.205])
+    b=fig.add_axes([.035,.27,.93,.26])
     b.imshow(drivetrain,interpolation="antialiased")
     clean(b)
     # Enclose the actual gearbox in the CAD view and point the callout right
@@ -158,22 +158,22 @@ def fig1():
 
     # Retain the original oblique gearbox view and add the two actual STEP
     # face sections, each rendered in its own axial mesh plane.
-    fig.add_artist(Rectangle((.025,.035),.95,.30,transform=fig.transFigure,
+    fig.add_artist(Rectangle((.025,.025),.95,.22,transform=fig.transFigure,
                              fill=False,ec="black",lw=1.05,zorder=15))
-    fig.text(.5,.312,"Gearbox detail",ha="center",va="center",
+    fig.text(.5,.232,"Gearbox detail",ha="center",va="center",
              fontsize=8.5,fontweight="bold",color=INK)
-    side=fig.add_axes([.055,.075,.22,.205])
+    side=fig.add_axes([.055,.045,.22,.16])
     side.imshow(Image.open(FIG/"cad_gearbox.png").convert("RGB").crop((145,65,730,780)),
                 interpolation="antialiased")
     clean(side)
     side.set_title("Original oblique view",fontsize=7.5,pad=2,color=INK)
-    c=fig.add_axes([.33,.075,.28,.205])
-    d=fig.add_axes([.65,.075,.29,.205])
+    c=fig.add_axes([.33,.045,.28,.16])
+    d=fig.add_axes([.65,.045,.29,.16])
     gear_pair(c,"Pinion 1","Gear 1",1,"18/90",54)
     gear_pair(d,"Pinion 2","Gear 2",2,"18/108",126)
     # Link the gearbox in the CAD assembly to the enlarged detail panel.
     p=ConnectionPatch(xyA=(.84,.08),coordsA=b.transAxes,
-                      xyB=(.84,.335),coordsB=fig.transFigure,
+                      xyB=(.84,.245),coordsB=fig.transFigure,
                       color="black",lw=.9,clip_on=False)
     fig.add_artist(p)
     fig.savefig(FIG/"robot_cad_v27.pdf",dpi=300)
