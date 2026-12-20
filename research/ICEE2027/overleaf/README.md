@@ -44,4 +44,4 @@ python run_feedback_v17.py
 python validate_v19.py
 ```
 
-The numerical scripts and source datasets remain available in this repository; they are not bundled into the Overleaf upload archive.
+The numerical scripts and source datasets remain available in this repository; they are not bundled into the Overleaf upload archive. The solver runtimes in the manuscript are single-run measurements from one common environment; rerunning the benchmark can change wall-clock values, so update the comparison table if the archived CSV is regenerated.
