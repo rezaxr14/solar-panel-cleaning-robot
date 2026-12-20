@@ -38,6 +38,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y poppler-utils
 
+      - name: Render and check original CAD figures
+        working-directory: research/ICEE2027/overleaf
+        run: |
+          python revise_cad_figures_v26.py
+          test -s figures/robot_cad_v26.pdf
+          test -s figures/shared_drive_v26.pdf
+
       - name: Regenerate mechanical screening datasets and figures
         working-directory: research/ICEE2027/overleaf
         run: |
@@ -50,7 +57,6 @@ jobs:
           python gear_candidates_v24.py
           python controller_robustness_v24.py
           python force_headroom_v25.py
-          python revise_cad_figures_v26.py
 
       - name: Compile manuscript PDF
         uses: xu-cheng/latex-action@v3

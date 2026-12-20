@@ -13,3 +13,5 @@
 - The PDF/ZIP/DOCX are updated only after successful validation.
 
 - Reproduce Figures 1 and 2 with `python revise_cad_figures_v26.py` (CadQuery, Matplotlib, Pillow; original PICS and MATLAB directories required).
+
+- CAD renderer selects the actual tooth-rim section at mid-face width and checks the STEP outer diameter and tooth perimeter; the original oblique gear view remains included. CI renders figures before rerunning numerical studies.

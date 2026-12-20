@@ -1,5 +1,5 @@
 """Publication figures from original SolidWorks exports and analytical model.
-No synthetic robot geometry: Fig. 1 uses PICS/09, PICS/21, PICS/06 and the
+No synthetic robot geometry: Fig. 1 uses PICS/09, PICS/21, cad_gearbox.png and the
 four original STEP tooth profiles with their Simscape assembly transforms.
 """
 from pathlib import Path
@@ -57,15 +57,33 @@ assert np.allclose(poses["Gear 1"][1][:2],poses["Pinion 2"][1][:2],atol=.01)
 assert abs(poses["Gear 1"][1][2]-poses["Pinion 2"][1][2])>30
 
 def gear_face(name):
-    s=cq.importers.importStep(str(REPO/"MATLAB"/(name+"_Default_sldprt.STEP"))).val()
-    candidates=[f for f in s.Faces() if f.geomType()=="PLANE" and abs(f.normalAt().z)>.999]
-    assert candidates,name
-    # The large annular end face contains the actual tooth boundary and holes.
-    f=max(candidates,key=lambda q:q.Area())
+    solid=cq.importers.importStep(str(REPO/"MATLAB"/(name+"_Default_sldprt.STEP"))).val()
     expected={"Pinion 1":10,"Gear 1":46,"Pinion 2":20,"Gear 2":110}[name]
-    bb=f.BoundingBox()
-    assert abs(max(bb.xlen,bb.ylen)/2-expected)<.6,(name,bb.xlen,bb.ylen)
-    return f
+    width={"Pinion 1":30,"Gear 1":30,"Pinion 2":40,"Gear 2":40}[name]
+    # A gear may have a recessed tooth rim, so the largest-area end face
+    # can belong to the hub. Take the actual mid-width section first.
+    # The STEP part origin and face widths are checked against the solid.
+    bounds=solid.BoundingBox()
+    assert bounds.zmin < width/2 < bounds.zmax, (name,bounds.zmin,bounds.zmax)
+    section=cq.Workplane("XY").newObject([solid]).section(width/2).val()
+    def outer_radius(f):
+        bb=f.BoundingBox()
+        return max(bb.xlen,bb.ylen)/2
+    def valid(f):
+        return f.geomType()=="PLANE" and abs(f.normalAt().z)>.999 and abs(outer_radius(f)-expected)<.6
+    candidates=[f for f in section.Faces() if valid(f)]
+    source="mid-width section"
+    if not candidates:
+        # Exact planar tooth-rim face is the fallback, never the hub.
+        candidates=[f for f in solid.Faces() if valid(f)]
+        source="tooth-rim end face"
+    assert candidates, (name,expected,[(round(outer_radius(f),3),round(f.Area(),3))
+                           for f in solid.Faces() if f.geomType()=="PLANE"])
+    face=max(candidates,key=lambda f:f.Area())
+    assert len(face.outerWire().Edges())>10, (name,"missing tooth perimeter")
+    print(f"{name}: {source}; outer radius {outer_radius(face):.3f} mm; "
+          f"{len(face.outerWire().Edges())} perimeter edges",flush=True)
+    return face
 
 def xy(v,name,origin):
     R,p=poses[name]
@@ -107,7 +125,7 @@ def fig1():
     photo(a,"09.png",(60,105,1620,595))
     panel(a,"(a) Complete robot assembly")
     label(a,"Auxiliary PV module",(670,148),(620,20))
-    label(a,"Stereo camera",(812,265),(1030,460))
+    label(a,"Sensor",(812,265),(1030,460))
     label(a,"Servo motor",(1490,80),(1440,10))
 
     b=fig.add_axes([.025,.445,.95,.215])
@@ -119,19 +137,22 @@ def fig1():
     b.add_patch(rect)
     label(b,"Left wheel 1",(35,40),(105,9),ha="left")
     label(b,"Left wheel 2",(46,250),(145,287),ha="left")
-    label(b,"Roller brushes",(645,158),(655,22))
+    label(b,"Roller brushes",(645,101),(655,22))
     label(b,"Right wheel",(1065,215),(950,284))
     label(b,"Motor",(1300,115),(1325,15))
 
     # The section is reproduced directly from the existing side-view asset.
     side=fig.add_axes([.035,.055,.245,.32])
-    photo(side,"06.png",(1490,255,1655,530))
-    side.set_title("Existing side view",fontsize=8,pad=2,color=INK)
+    # Preserve the exact original gearbox image used in the repository.
+    # Crop only to the exposed gear train, not the motor or brush assembly.
+    side.imshow(Image.open(FIG/"cad_gearbox.png").convert("RGB").crop((145,65,730,780)))
+    clean(side)
+    side.set_title("Original oblique view",fontsize=8,pad=2,color=INK)
     c=fig.add_axes([.31,.066,.29,.31])
     d=fig.add_axes([.63,.066,.34,.31])
     gear_pair(c,"Pinion 1","Gear 1",1,"18/90",54)
     gear_pair(d,"Pinion 2","Gear 2",2,"18/108",126)
-    fig.text(.64,.407,"Face-on STEP projections (separate mesh planes)",
+    fig.text(.64,.407,"Face-on STEP sections (separate mesh planes)",
              ha="center",fontsize=8,fontweight="bold",color=INK)
     # A black leader links the boxed original region to the detail group.
     p=ConnectionPatch(xyA=(1137.5,299),coordsA=b.transData,
@@ -141,6 +162,7 @@ def fig1():
     fig.lines.append(plt.Line2D([.035,.97],[.425,.425],transform=fig.transFigure,
                                color="black",lw=.85))
     fig.savefig(FIG/"robot_cad_v26.pdf",dpi=300)
+    fig.savefig(FIG/"robot_cad_v26_preview.png",dpi=170)
     plt.close(fig)
 
 def arrow(ax, start, end, text=None, at=None, color=INK, lw=1.25):
@@ -196,6 +218,7 @@ def fig2():
     z.text(2.27,.06,"Brush take-off",ha="center",fontsize=7,color=ORANGE)
     z.text(3.89,.06,"Traction branch",ha="center",fontsize=7,color=BLUE)
     fig.savefig(FIG/"shared_drive_v26.pdf")
+    fig.savefig(FIG/"shared_drive_v26_preview.png",dpi=190)
     plt.close(fig)
 
 if __name__=="__main__":
