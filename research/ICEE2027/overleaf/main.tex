@@ -160,15 +160,13 @@ Y=\pi\left(0.154-\frac{0.912}{z_p}\right).
 \label{eq:lewis}
 \end{equation}
 The pitch-point line-contact estimate is
-\begin{equation}
 \begin{align}
-p_0&=\sqrt{\frac{F_nE'}{\pi bR'}},\qquad
-F_n=\frac{F_t}{\cos20^\circ},\\
-E'&=\frac{E}{2(1-\nu^2)},\qquad
-R'=\frac{r_pr_g\sin20^\circ}{r_p+r_g}.
+p_0&=\sqrt{\frac{F_nE'}{\pi bR'}},\\
+F_n&=\frac{F_t}{\cos20^\circ},\\
+E'&=\frac{E}{2(1-\nu^2)},\\
+R'&=\frac{r_pr_g\sin20^\circ}{r_p+r_g}.
 \label{eq:hertz}
 \end{align}
-\end{equation}
 The calculation assumes $E=210$ GPa, $\nu=0.30$, a 20-degree pressure angle and the full CAD-derived face widths; a 50\% effective-width case is retained as a sensitivity. The motor-torque cases are the assumed 0.70-N\,m usable-torque floor, 2.39-N\,m nameplate rated torque and 8.36-N\,m catalog peak torque. The brush branch is set to 0.60 N\,m for the cleaning-mode estimates. Table~\ref{tab:gearstress} reports the full-width demands for the selected 7:1 second stage.
 \begin{table}[t]
 \centering
@@ -196,24 +194,22 @@ At the nameplate rated torque, the estimated pitch-point pressures are approxima
 
 \subsection{10-mm obstacle-transition force screen}
 The wheel-step calculation is kept separate from the path-retiming contribution. It examines a 30-mm-radius wheel negotiating a 10-mm step on a 25-degree incline. The initial pivot angle is $\phi_0=\cos^{-1}((r-h)/r)=48.2^\circ$. A prescribed rest-to-rest cubic pivot motion is
-\begin{equation}
 \begin{align}
-q(s)&=\phi_0(3s^2-2s^3),\qquad
-\dot q=\frac{\phi_0(6s-6s^2)}{T},\\
+q(s)&=\phi_0(3s^2-2s^3),\\
+\dot q&=\frac{\phi_0(6s-6s^2)}{T},\\
 \ddot q&=\frac{\phi_0(6-12s)}{T^2}.
 \label{eq:steptrajectory}
 \end{align}
 where $s=t/T$ and $\phi=\phi_0-q$. For a local supported-mass fraction $\lambda$, the wheel-contact tangential and normal demands before hub assistance are
-\begin{equation}
 \begin{align}
 F_{t,0}&=\lambda m r\ddot q+\lambda mg\sin(\alpha+\phi),\\
 N_0&=\lambda mg\cos(\alpha+\phi)-\lambda mr\dot q^2.
 \label{eq:stepcontact}
 \end{align}
 A constant assistance force $P$ modifies these to $F_t=F_{t,0}-P\cos\phi$ and $N=N_0+P\sin\phi$. The local wheel torque is screened as $\tau_\ell=I_\ell\ddot q+rF_t$, with $I_\ell=0.25\lambda mr^2$ as an explicit equivalent-inertia assumption. The remaining wheels must supply
-\begin{equation}
 \begin{align}
-F_a&=(1-\lambda)m\left(g\sin\alpha+a_x\right)+R_e+P,\\
+F_a&=(1-\lambda)m\left(g\sin\alpha+a_x\right)\\
+&\quad+R_e+P,\\
 a_x&=r(\cos\phi\,\ddot q+\sin\phi\,\dot q^2).
 \label{eq:stepassist}
 \end{align}
