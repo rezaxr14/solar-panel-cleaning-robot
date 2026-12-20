@@ -22,13 +22,13 @@ def close(actual, expected, tolerance, label):
 
 
 # Manuscript assets and bibliography.
-figures = re.findall(r"\\includegraphics(?:\\[[^]]*\\])?\\{([^}]+)\\}", TEX)
+figures = re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", TEX)
 missing_figures = [name for name in figures if not (ROOT / name).is_file()]
 assert not missing_figures, f"Missing manuscript figures: {missing_figures}"
 assert len(figures) == 10, f"Expected 10 in-text graphics, found {len(figures)}"
 
 citation_keys = set()
-for group in re.findall(r"\\cite\\{([^}]+)\\}", TEX):
+for group in re.findall(r"\\cite\{([^}]+)\}", TEX):
     citation_keys.update(key.strip() for key in group.split(",") if key.strip())
 BBL = (ROOT / "main.bbl").read_text(encoding="utf-8")
 missing_citations = [
