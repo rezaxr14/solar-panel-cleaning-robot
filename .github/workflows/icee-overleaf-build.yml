@@ -24,40 +24,6 @@ jobs:
         with:
           ref: research/icee2027
 
-      - name: Reconstruct or refresh the Overleaf source archive
-        shell: bash
-        run: |
-          set -euo pipefail
-          OVERLEAF=research/ICEE2027/overleaf
-          if compgen -G "$OVERLEAF/.transfer/part*.b64" > /dev/null; then
-            cat "$OVERLEAF"/.transfer/part*.b64 | tr -d '\n\r ' | base64 -d > "$OVERLEAF/ICEE2027_Overleaf.zip"
-            test "$(stat -c%s "$OVERLEAF/ICEE2027_Overleaf.zip")" = "5294000"
-            echo "473d8268b1d16e0cdd8b2686432fcf250a7399d8f753474fd0dfb7277c2bbd72  $OVERLEAF/ICEE2027_Overleaf.zip" | sha256sum -c -
-            rm -rf .icee-overleaf-build
-            mkdir -p .icee-overleaf-build
-            unzip -q "$OVERLEAF/ICEE2027_Overleaf.zip" -d .icee-overleaf-build
-            find "$OVERLEAF" -mindepth 1 -maxdepth 1 ! -name 'ICEE2027_Overleaf.zip' ! -name '.transfer' -exec rm -rf {} +
-            cp -a .icee-overleaf-build/. "$OVERLEAF/"
-            rm -rf "$OVERLEAF/.transfer" .icee-overleaf-build
-          else
-            python - <<'PY'
-          from pathlib import Path
-          import zipfile
-          root=Path('research/ICEE2027/overleaf')
-          out=root/'ICEE2027_Overleaf.zip'
-          excluded={'ICEE2027_Overleaf.zip','preview.pdf','ICEE2027_first_page.docx','main.pdf'}
-          suffixes={'.aux','.log','.fls','.fdb_latexmk','.blg','.out','.toc','.pyc','.tmp'}
-          with zipfile.ZipFile(out,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=8) as z:
-              for p in sorted(root.rglob('*')):
-                  if not p.is_file(): continue
-                  rel=p.relative_to(root)
-                  if '__pycache__' in rel.parts or p.name in excluded or p.suffix in suffixes: continue
-                  if '.transfer' in rel.parts: continue
-                  z.write(p,rel.as_posix())
-          PY
-          fi
-          find "$OVERLEAF" -type f -name '*.tmp' -delete
-
       - name: Compile manuscript PDF
         uses: xu-cheng/latex-action@v3
         with:
@@ -65,13 +31,32 @@ jobs:
           working_directory: research/ICEE2027/overleaf
           args: -pdf -interaction=nonstopmode -halt-on-error
 
-      - name: Generate first-page Word companion
+      - name: Validate manuscript and package clean Overleaf source
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --quiet python-docx pandas
+          python -m pip install --quiet pandas python-docx
           cd research/ICEE2027/overleaf
-          python validate_v18.py
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          import zipfile
+
+          root = Path('.')
+          tex = (root / 'main.tex').read_text(encoding='utf-8')
+          figures = re.findall(r'\\\\includegraphics(?:\\\\[[^]]*\\\\])?\\\\{([^}]+)\\\\}', tex)
+          required = ['main.tex', 'references.bib', 'main.bbl',
+                      'IEEEtran.cls', 'IEEEtran.bst', *figures]
+          missing = [name for name in required if not (root / name).is_file()]
+          if missing:
+              raise SystemExit(f'Missing Overleaf compile inputs: {missing}')
+          archive = root / 'ICEE2027_Overleaf.zip'
+          with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED,
+                               compresslevel=8) as zf:
+              for name in sorted(set(required)):
+                  zf.write(root / name, name)
+          PY
+          python validate_v19.py
           python build_first_page.py --tex main.tex --output ICEE2027_first_page.docx
           cp main.pdf preview.pdf
           test -s preview.pdf
