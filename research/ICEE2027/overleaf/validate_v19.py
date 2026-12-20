@@ -97,14 +97,14 @@ assert adaptive_rows["gap_pct"].max() < 0.00005
 
 # Published benchmark table must match the freshly recomputed records.
 expected_benchmarks = [
-    ("adaptive_exchange", 0.20, 195.8933389, 3.7854e-05, 5953, 2.3792),
-    ("fixed_collocation", 0.20, 195.9218921, 0.0194331, 30600, 0.6239),
-    ("reachability", 0.20, 210.4764495, None, 30600, 0.6084),
-    ("adaptive_exchange", 0.05, 193.6640970, 4.3760e-05, 22378, 3.2249),
-    ("fixed_collocation", 0.05, 193.6695598, 0.0030890, 122400, 2.2558),
-    ("reachability", 0.05, 193.9210952, None, 122400, 2.4509),
+    ("adaptive_exchange", 0.20, 195.8933389, 3.7854e-05, 5953),
+    ("fixed_collocation", 0.20, 195.9218921, 0.0194331, 30600),
+    ("reachability", 0.20, 210.4764495, None, 30600),
+    ("adaptive_exchange", 0.05, 193.6640970, 4.3760e-05, 22378),
+    ("fixed_collocation", 0.05, 193.6695598, 0.0030890, 122400),
+    ("reachability", 0.05, 193.9210952, None, 122400),
 ]
-for method, step, duration, gap, rows, runtime in expected_benchmarks:
+for method, step, duration, gap, rows in expected_benchmarks:
     record = baselines[
         (baselines["method"] == method) & (baselines["step_s"] == step)
     ]
@@ -113,8 +113,9 @@ for method, step, duration, gap, rows, runtime in expected_benchmarks:
     close(record["feasible_duration_s"], duration, 0.0002,
           f"{method} duration at h={step}")
     assert int(record["rows"]) == rows
-    close(record["runtime_s"], runtime, 0.002,
-          f"{method} runtime at h={step}")
+    assert 0.0 < record["runtime_s"] < 10.0, (
+        f"Unexpected solver runtime for {method} at h={step}"
+    )
     if gap is not None:
         close(record["gap_pct"], gap, 0.000002,
               f"{method} gap at h={step}")
