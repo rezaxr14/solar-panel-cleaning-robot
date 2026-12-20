@@ -107,7 +107,7 @@ For $T_c>B>0$, provided the interval is nonempty, the 750-W nameplate limits at 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figures/motor_selection_v15.pdf}
-\caption{Factored operating point for the 30:1, 0.5-N\,m brush-load case relative to the 750-W servo rating.}
+\caption{Factored operating point for the 30:1 / 0.50-N\,m baseline relative to the 750-W servo rating; the selected 35:1 / 0.60-N\,m point is reported in the text.}
 \label{fig:motor}
 \end{figure}
 \begin{figure}[!t]
@@ -188,6 +188,63 @@ The objective is convex and the cell constraints are linear. A feasible initial 
 \subsection{Adaptive polynomial-extrema exchange}
 The exchange algorithm begins with an outer relaxation that enforces speed and acceleration inequalities at three points per cell. After solving the relaxation, it evaluates the exact polynomial extrema by finding the roots of the derivative polynomials. Each violated extremum generates a new linear constraint at that location. The procedure repeats until all normalized violations are below $10^{-6}$ or 12 exchange rounds are reached. A feasible upper bound is obtained by uniformly dilating the candidate in time until all exact polynomial extrema satisfy the limits. The resulting interval $[L_h,U_h]$ brackets the optimum of the selected piecewise-affine grid. These are floating-point numerical bounds, not exact-arithmetic certificates and not bounds on an unrestricted continuous-time problem.
 
+\section{Longitudinal Feedback and Localization}
+\subsection{Plant and controller}
+For the 35:1 transmission, the aggregate brush torque varies between 0.35 and 0.60 N\,m with a 7-s period, and external resistance varies within its assumed 10--25 N range with an 11-s period. The controller uses the worst-case brush load when limiting force. The benchmark is a filtered PID controller with the same force governor, reference preview, encoder-delay compensation and back-calculation anti-windup. Both controllers are tuned on 12 independent interior calibration cases with nominal and variable-load conditions, using 12 gain combinations per method and minimizing worst peak position error with a speed-violation penalty. The selected PID gains are $k_p=400$ s$^{-2}$, $k_d=35$ s$^{-1}$, $k_i=2000$ s$^{-3}$ and velocity-filter bandwidth 100 s$^{-1}$. The observer uses $k_p=900$, $k_d=65$ and bandwidth $b=65$ s$^{-1}$, following the structure of \cite{gao}. Evaluation uses the same 96 mechanical cases for both controllers (64 vertices and 32 interior samples). All settings are fixed for the evaluation.
+
+The longitudinal plant is represented by
+\begin{align}
+\dot{x}&=v,\qquad
+m\dot{v}=F-mg\sin\alpha-R_e\,\operatorname{sgn}(v),\\
+\tau_F\dot{F}&=F_c-F,\qquad |F|\le C,
+\label{eq:plant}
+\end{align}
+with a set-valued static-friction condition at rest. The actuator-force time constant is 20 ms in the nominal case and 30 ms in the lag stress case. In variable-load tests, $R_e$ varies between 10 and 25 N with an 11-s period, while aggregate brush torque varies between 0.35 and 0.60 N\,m with a 7-s period. The controller uses a 30-ms reference preview and a conservative force limit based on $\mu=0.8$, $\beta=0.75$, a 0.7-N\,m usable-torque floor and the 3\% reserve.
+
+For the disturbance observer, let $y_c$ be the marker-corrected encoder position and $e_x=y_c-\hat{x}$. The extended-state observer is
+\begin{align}
+\dot{\hat{x}}&=\hat{v}+3b e_x,\\
+\dot{\hat{v}}&=\frac{\hat{F}-\hat{H}-\hat{R}\operatorname{sgn}(\hat{v})}{m}
++\hat{d}+3b^2e_x,\\
+\dot{\hat{d}}&=b^3e_x,
+\label{eq:eso}
+\end{align}
+The force estimate obeys $\tau_{\hat F}\dot{\hat F}=F_c-\hat F$ with $\tau_{\hat F}=30$ ms. The grade estimate is $\hat H=mg\sin\hat\alpha$, with a bounded $0.15^\circ$ bias in the simulated cases. The resistance estimate is constrained to $\hat R\in[10,25]$ N and is adapted, when $|\hat v|>0.025$ m/s, according to $\dot{\hat R}=-5m\hat d\,\operatorname{sgn}(\hat v)$ before projection onto that interval. The acceleration-disturbance estimate is constrained to $\hat d\in[-2,2]$ m/s$^2$. The observer bandwidth is $b=65$ s$^{-1}$. Its unconstrained force command is
+\begin{equation}
+\begin{aligned}
+F_c^\star&=\hat{H}+\hat{R}\sigma_r\\
+&\quad+m\!\left[a_r(t+T_p)+k_d(v_r-\hat v)\right.\\
+&\qquad\left.+k_p(x_r-y_c)-\hat d\right],
+\end{aligned}
+\label{eq:observer_control}
+\end{equation}
+where $T_p=30$ ms and $\sigma_r$ is the sign of the preview velocity (or preview acceleration near a stop). The command is first projected into a velocity-governor interval and then saturated by the reserved force capacity $C$. The governor bounds are
+\begin{align}
+F_v^-&=F_{\mathrm{ff}}-ma_g(v_g+\hat v),\\
+F_v^+&=F_{\mathrm{ff}}+ma_g(v_g-\hat v),\\
+F_{\mathrm{ff}}&=\hat H+\hat R\sigma_r-m\hat d.
+\end{align}
+with $v_g=0.152$ m/s and $a_g=30$ m/s$^2$. The observer gains are $k_p=900$ s$^{-2}$ and $k_d=65$ s$^{-1}$.
+
+The filtered PID baseline uses the same preview, velocity governor, force bound and actuator model. Its velocity estimate is obtained from a filtered encoder difference with 100-s$^{-1}$ bandwidth. Its force command is
+\begin{equation}
+\begin{aligned}
+F_{c,\mathrm{PID}}^\star&=\hat H+17.5\sigma_r\\
+&\quad+m\!\left[a_r(t+T_p)+k_d(v_r-\hat v_f)\right.\\
+&\qquad\left.+k_p(x_r-y_c)+k_i I\right].
+\end{aligned}
+\end{equation}
+where $\hat v_f$ is the filtered encoder velocity and $I$ is the anti-windup integral state. The gains are $k_p=400$ s$^{-2}$, $k_d=35$ s$^{-1}$ and $k_i=2000$ s$^{-3}$; back-calculation is applied when the force command saturates. Both controllers are tuned on 12 independent calibration cases using 12 candidate gain combinations per method and are evaluated on the same 96 mechanical cases. All gains and limits are fixed during evaluation.
+
+\subsection{Absolute-position correction}
+Even with perfect tracking in motor-encoder coordinates, a scale error $\epsilon$ produces an absolute displacement error $|x_r\epsilon/(1+\epsilon)|$ \cite{borenstein}. Encoder scale error is corrected using absolute markers spaced at $L=0.25$ m. At a marker event, the sensor reports the known marker coordinate $x_k$ and latches the encoder reading $y_k$. The offset target is $c_k=x_k-y_k$ and is filtered with time constant $\tau_c=50$ ms:
+\begin{equation}
+\dot{\hat c}=(c_k-\hat c)/\tau_c,\qquad y_c=y_e+\hat c.
+\label{eq:marker}
+\end{equation}
+The event model assumes timestamped crossing detection and a bounded $\pm0.10$-mm marker-coordinate error; no true velocity or motor force is supplied to the controller. Between marker events the scale-error component is bounded by $|\epsilon|L$ if there is no slip or missed event. At 500 ppm this is 0.125 mm before accounting for marker error and correction dynamics.
+
+
 \section{Numerical Results}
 \subsection{Path-retiming performance}
 For the 40-s reference, the adaptive solution at $h=0.025$ s takes 193.544 s, compared with 282.12 s under phase-wise dilation, a 31.4\% reduction. Its same-grid lower bound is 193.544011 s and the feasible upper bound is 193.544093 s, giving a 0.000042\% bracket. At $h=0.2$ s, adaptive exchange returns 195.893 s with 5,953 constraint rows and a 0.000038\% bracket. Seventeen-point fixed collocation returns 195.922 s with 30,600 rows and a 0.0194\% bracket. Adaptive exchange therefore uses 80.5\% fewer instantiated rows and gives a tighter bracket, but is slower in this run (2.18 s versus 0.60 s); its benefit is a smaller constraint set and a tighter numerical bound. Grid refinement and bracket width are shown in Fig.~\ref{fig:exchange}.
@@ -210,58 +267,31 @@ Source (s)&Phase-wise (s)&Adaptive (s)&Reduction (\%)&Gap (\%)\\\midrule
 \label{fig:exchange}
 \end{figure}
 
-An independent two-pass reachability baseline following the structure of TOPP-RA \cite{pham} gives 210.48 s with 17 samples per cell at $h=0.2$ s and 193.92 s at $h=0.05$ s, compared with 195.89 s and 193.66 s for adaptive exchange at the corresponding grids. This is an independent implementation of the reachability procedure, not a run of the published TOPP-RA software. Reachability is faster in the measured runs; adaptive exchange gives a tighter numerical bracket and fewer active rows than dense fixed collocation.
+The three retiming methods were compared on identical path cells and the selected 35:1 / 0.60-N\,m force envelope at two grid resolutions (Table~\ref{tab:solver}). Adaptive exchange returns feasible durations of 195.893 s and 193.664 s at $h=0.20$ and 0.05 s, respectively, with relative numerical gaps below 0.00005\%. It uses 5,953 and 22,378 constraint rows, 80.5\% and 81.7\% fewer than 17-point fixed collocation. Its wall-clock runtime is higher: 2.379 s and 3.225 s, compared with 0.624 s and 2.256 s for fixed collocation. The independent two-pass reachability implementation has runtimes of 0.608 s and 2.451 s and feasible durations of 210.476 s and 193.921 s at the same grid resolutions. This implementation follows the structure of TOPP-RA \cite{pham}; it is not the published TOPP-RA software. Adaptive exchange is therefore distinguished by its tighter same-grid numerical bound and smaller constraint set, not by lower computation time.
+
+\begin{table}[t]
+\centering
+\caption{Retiming-method comparison for the 40-s reference using the selected force envelope}
+\label{tab:solver}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Method & $h$ (s) & Duration (s) & Gap (\%) & Rows & Runtime (s)\\
+\midrule
+Adaptive exchange & 0.20 & 195.893 & 0.000038 & 5,953 & 2.379\\
+Fixed collocation (17) & 0.20 & 195.922 & 0.019433 & 30,600 & 0.624\\
+Reachability (17) & 0.20 & 210.476 & --- & 30,600 & 0.608\\
+Adaptive exchange & 0.05 & 193.664 & 0.000044 & 22,378 & 3.225\\
+Fixed collocation (17) & 0.05 & 193.670 & 0.003089 & 122,400 & 2.256\\
+Reachability (17) & 0.05 & 193.921 & --- & 122,400 & 2.451\\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 The reserved acceleration intervals for all three velocity signs are identical for the 30:1, 0.50-N\,m baseline and the selected 35:1, 0.60-N\,m design. Both configurations have a 0.136-m/s$^2$ uphill limit; the remaining bounds are set by the kinematic acceleration limits. The reported path-retiming results use the selected 35:1, 0.60-N\,m parameter set.
 
-\subsection{Encoder-based feedback and absolute position correction}
-For the 35:1 transmission, the aggregate brush torque varies between 0.35 and 0.60 N\,m with a 7-s period, and external resistance varies within its assumed 10--25 N range with an 11-s period. The controller uses the worst-case brush load when limiting force. The benchmark is a filtered PID controller with the same force governor, reference preview, encoder-delay compensation and back-calculation anti-windup. Both controllers are tuned on 12 independent interior calibration cases with nominal and variable-load conditions, using 12 gain combinations per method and minimizing worst peak position error with a speed-violation penalty. The selected PID gains are $k_p=400$ s$^{-2}$, $k_d=35$ s$^{-1}$, $k_i=2000$ s$^{-3}$ and velocity-filter bandwidth 100 s$^{-1}$. The observer uses $k_p=900$, $k_d=65$ and bandwidth $b=65$ s$^{-1}$, following the structure of \cite{gao}. Evaluation uses the same 96 mechanical cases for both controllers (64 vertices and 32 interior samples). All settings are fixed for the evaluation.
-
-The longitudinal plant is represented by
-\begin{align}
-\dot{x}&=v,\qquad
-m\dot{v}=F-mg\sin\alpha-R_e\,\operatorname{sgn}(v),\\
-\tau_F\dot{F}&=F_c-F,\qquad |F|\le C,
-\label{eq:plant}
-\end{align}
-with a set-valued static-friction condition at rest. The actuator-force time constant is 20 ms in the nominal case and 30 ms in the lag stress case. In variable-load tests, $R_e$ varies between 10 and 25 N with an 11-s period, while aggregate brush torque varies between 0.35 and 0.60 N\,m with a 7-s period. The controller uses a 30-ms reference preview and a conservative force limit based on $\mu=0.8$, $\beta=0.75$, a 0.7-N\,m usable-torque floor and the 3\% reserve.
-
-For the disturbance observer, let $y_c$ be the marker-corrected encoder position and $e_x=y_c-\hat{x}$. The extended-state observer is
-\begin{align}
-\dot{\hat{x}}&=\hat{v}+3b e_x,\\
-\dot{\hat{v}}&=\frac{\hat{F}-\hat{H}-\hat{R}\operatorname{sgn}(\hat{v})}{m}
-+\hat{d}+3b^2e_x,\\
-\dot{\hat{d}}&=b^3e_x,
-\label{eq:eso}
-\end{align}
-The force estimate obeys $\tau_{\hat F}\dot{\hat F}=F_c-\hat F$ with $\tau_{\hat F}=30$ ms. The grade estimate is $\hat H=mg\sin\hat\alpha$, with a bounded $0.15^\circ$ bias in the simulated cases. The resistance estimate is constrained to $\hat R\in[10,25]$ N and is adapted, when $|\hat v|>0.025$ m/s, according to $\dot{\hat R}=-5m\hat d\,\operatorname{sgn}(\hat v)$ before projection onto that interval. The acceleration-disturbance estimate is constrained to $\hat d\in[-2,2]$ m/s$^2$. The observer bandwidth is $b=65$ s$^{-1}$. Its unconstrained force command is
-\begin{equation}
-F_c^\star=\hat{H}+\hat{R}\sigma_r+
-m\!\left[a_r(t+T_p)+k_d(v_r-\hat v)+k_p(x_r-y_c)-\hat d\right],
-\label{eq:observer_control}
-\end{equation}
-where $T_p=30$ ms and $\sigma_r$ is the sign of the preview velocity (or preview acceleration near a stop). The command is first projected into a velocity-governor interval and then saturated by the reserved force capacity $C$. The governor bounds are
-\begin{align}
-F_v^-&=F_{\mathrm{ff}}-ma_g(v_g+\hat v),&
-F_v^+&=F_{\mathrm{ff}}+ma_g(v_g-\hat v),\\
-F_{\mathrm{ff}}&=\hat H+\hat R\sigma_r-m\hat d,
-\end{align}
-with $v_g=0.152$ m/s and $a_g=30$ m/s$^2$. The observer gains are $k_p=900$ s$^{-2}$ and $k_d=65$ s$^{-1}$.
-
-The filtered PID baseline uses the same preview, velocity governor, force bound and actuator model. Its velocity estimate is obtained from a filtered encoder difference with 100-s$^{-1}$ bandwidth. Its force command is
-\begin{equation}
-F_{c,\mathrm{PID}}^\star=\hat H+17.5\sigma_r+
-m\!\left[a_r(t+T_p)+k_d(v_r-\hat v_f)+k_p(x_r-y_c)+k_i I\right],
-\end{equation}
-where $\hat v_f$ is the filtered encoder velocity and $I$ is the anti-windup integral state. The gains are $k_p=400$ s$^{-2}$, $k_d=35$ s$^{-1}$ and $k_i=2000$ s$^{-3}$; back-calculation is applied when the force command saturates. Both controllers are tuned on 12 independent calibration cases using 12 candidate gain combinations per method and are evaluated on the same 96 mechanical cases. All gains and limits are fixed during evaluation.
-
-Even with perfect tracking in motor-encoder coordinates, a scale error $\epsilon$ produces an absolute displacement error $|x_r\epsilon/(1+\epsilon)|$ \cite{borenstein}. Encoder scale error is corrected using absolute markers spaced at $L=0.25$ m. At a marker event, the sensor reports the known marker coordinate $x_k$ and latches the encoder reading $y_k$. The offset target is $c_k=x_k-y_k$ and is filtered with time constant $\tau_c=50$ ms:
-\begin{equation}
-\dot{\hat c}=(c_k-\hat c)/\tau_c,\qquad y_c=y_e+\hat c.
-\label{eq:marker}
-\end{equation}
-The event model assumes timestamped crossing detection and a bounded $\pm0.10$-mm marker-coordinate error; no true velocity or motor force is supplied to the controller. Between marker events the scale-error component is bounded by $|\epsilon|L$ if there is no slip or missed event. At 500 ppm this is 0.125 mm before accounting for marker error and correction dynamics.
-
+\subsection{Controller and localization performance}
 Table~\ref{tab:feedback17} and Fig.~\ref{fig:feedback17} compare both methods. At 1-ms integration, the observer reduces nominal worst peak error from 2.881 to 0.690 mm (76.1\%). With 500-ppm scale error and no anchors, the observer reaches 2.454 mm and no case passes 1 mm. Marker-assisted feedback restores 96/96 passes with a worst peak error of 0.690 mm, and reduces worst RMS error from 1.346 to 0.123 mm. The combined variable-load test includes 30-ms plant lag, 50-$\mu$m measurement disturbance, 2-ms delay and the 500-ppm scale error. The marker-assisted observer achieves 1.367 mm maximum error and 80/96 passes (1.503 mm at a 2-ms step). The maximum speed in the marker-assisted tests is below 0.148 m/s, without clipping the simulated velocity. These results separate accumulated localization error from short-duration load disturbances. The proposed marker architecture resolves the modeled systematic error under nominal loading; the combined stress condition requires additional force-response margin. Table~\ref{tab:markerspacing} tests effective marker intervals from 0.25 to 1.0 m. Nominal cases remain below 1 mm at every spacing. Under combined stress, 80/96 cases pass at 0.25--0.75 m and 73/96 pass at 1.0 m. Doubling the interval to 0.50 m therefore preserves the observed pass count. False detections, timestamp errors and wheel slip are not included.
 \begin{table}[t]
 \centering\caption{35:1 controller tests at 1-ms step (96 cases per row)}\label{tab:feedback17}
@@ -295,7 +325,7 @@ Spacing (m)&Nominal peak&Nominal pass&Stress peak&Stress pass\\\midrule
 \label{fig:feedback17}
 \end{figure}
 
-\subsection{Scope and limitations}
+\section{Discussion and Limitations}
 The force envelope assumes quasi-static normal loading, Coulomb friction, constant transmission efficiency and bounded brush torque; dynamic load transfer, wheel slip and brush-contact compliance are not modeled. The path optimizer constrains the longitudinal drive and applies kinematic limits to the auxiliary axes; it does not impose jerk or torque constraints on those axes. The feedback plant is a reduced longitudinal model with first-order actuator lag and idealized marker events; missed detections, false events, timestamp jitter, backlash and wheel slip are not simulated. The $35{:}1$ gear pair is a proposed ratio and packaging design rather than a material-rated gearbox, and repeated-cycle braking-resistor thermal behavior is not assessed. No physical prototype, cleaning-yield or energy-per-cleaned-area measurements are reported.
 
 \section{Conclusion}
