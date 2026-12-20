@@ -1,4 +1,4 @@
-# ICEE 2027 — Manuscript source package (V22)
+# ICEE 2027 — Manuscript source package (V23)
 
 **Main manuscript:** main.tex  
 **Overleaf source archive:** ICEE2027_Overleaf.zip  
@@ -22,7 +22,7 @@ Figures are research assets and must not be deleted to make the manuscript short
 
 ## Build and validation
 
-The branch workflow regenerates the step and gear CSVs/plots, compiles main.tex, rebuilds the minimal Overleaf ZIP, regenerates the first-page DOCX and refreshes preview.pdf. It runs validate_v20.py before committing generated artifacts.
+The branch workflow regenerates the step and gear CSVs/plots, compiles main.tex, rebuilds the minimal Overleaf ZIP, regenerates the first-page DOCX and refreshes preview.pdf. It runs validate_v23.py before committing generated artifacts.
 
 ## Reproduction
 
@@ -32,8 +32,10 @@ Run these commands from the Overleaf directory:
 - python gear_screen_v20.py
 - python plot_v20.py
 - python operating_margins_v21.py
+- python mechanical_design_v22.py
+- python codesign_v23.py
 - python package_overleaf.py
-- python validate_v22.py
+- python validate_v23.py
 
 The step model is a prescribed single-wheel pivot with a constant-assist interval. The gear model is a preliminary Lewis/Hertz stress-demand calculation. Neither substitutes for multibody contact validation or an ISO 6336 rating using verified material, manufacturing, lubrication and life data.
 
@@ -42,3 +44,7 @@ The step model is a prescribed single-wheel pivot with a constant-assist interva
 The new step threshold, wheel compatibility and descent power CSV files quantify minimum actuator torque, residual brush load and relative wheel motion. They are generated and checked before the PDF is compiled. The tracked preview PDF is retained at the stable repository path; older previews remain accessible in Git history.
 
 V22: run `python mechanical_design_v22.py` to reproduce 1,428 step geometry/load/friction scenarios and the line-of-action pressure results. All thirteen previous graphics remain, and two new analytical plots are included. The publication package excludes internal development records.
+
+## V23
+
+`codesign_v23.py` reproduces the high-drag step sizing and marker error budgets. The 35:1 transmission remains the motion-control benchmark; 37.78:1 and 40:1 are conditional alternative mechanical designs. The publication package retains all 15 V22 graphics. Reviewer assessments are maintained outside the Overleaf directory.

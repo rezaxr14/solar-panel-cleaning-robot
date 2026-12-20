@@ -6,7 +6,7 @@
 4. Lewis/Hertz gear stresses are demand estimates, not a safety rating. Never invent material strength or safety factors. State all assumptions and the missing inputs required for ISO 6336/AGMA qualification.
 5. Trace every manuscript number to a versioned script and CSV. Regenerate figures from those data.
 6. Keep main.tex, references.bib, main.bbl, all cited figures, Overleaf ZIP, preview PDF, first-page DOCX, README and LATEST synchronized on research/icee2027.
-7. Compile and run validate_v20.py after each substantive update. Commit generated artifacts only after validation passes.
+7. Compile and run the current versioned validator referenced in LATEST.md after each substantive update. Commit generated artifacts only after validation passes.
 
 ## Publication-only manuscript rule (mandatory)
 
