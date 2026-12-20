@@ -136,11 +136,11 @@ def fig1():
     a=fig.add_axes([.025,.535,.95,.45])
     a.imshow(schematic,interpolation="antialiased")
     clean(a)
-    # Box only the two-stage gear set. The arrow exits to the right toward
-    # the motor, matching the physical direction of the original assembly.
-    a.add_patch(Rectangle((.713,.105),.145,.30,transform=a.transAxes,
+    # Tight callout around the three gears in schematic panel (b). Its left
+    # edge begins beyond the brush-support plate; the brushes are not boxed.
+    a.add_patch(Rectangle((.8146,.1582),.0743,.2391,transform=a.transAxes,
                           fill=False,ec="black",lw=1.35,zorder=20))
-    a.annotate("",xy=(.925,.255),xytext=(.858,.255),xycoords="axes fraction",
+    a.annotate("",xy=(.925,.255),xytext=(.8889,.255),xycoords="axes fraction",
                arrowprops=dict(arrowstyle="-|>",color="black",lw=1.25),
                annotation_clip=False)
 
@@ -148,11 +148,11 @@ def fig1():
     b=fig.add_axes([.035,.27,.93,.26])
     b.imshow(drivetrain,interpolation="antialiased")
     clean(b)
-    # Enclose the actual gearbox in the CAD view and point the callout right
-    # toward the motor. No completed-robot image is placed at lower left.
-    b.add_patch(Rectangle((.785,.08),.105,.84,transform=b.transAxes,
+    # Tight CAD callout around the gear train only. The green brush-support
+    # plate is deliberately outside the rectangle; the arrow points to motor.
+    b.add_patch(Rectangle((.7880,.1775),.0941,.6494,transform=b.transAxes,
                           fill=False,ec="black",lw=1.35,zorder=20))
-    b.annotate("",xy=(.985,.50),xytext=(.89,.50),xycoords="axes fraction",
+    b.annotate("",xy=(.985,.50),xytext=(.8821,.50),xycoords="axes fraction",
                arrowprops=dict(arrowstyle="-|>",color="black",lw=1.2),
                annotation_clip=False)
 
@@ -172,7 +172,7 @@ def fig1():
     gear_pair(c,"Pinion 1","Gear 1",1,"18/90",54)
     gear_pair(d,"Pinion 2","Gear 2",2,"18/108",126)
     # Link the gearbox in the CAD assembly to the enlarged detail panel.
-    p=ConnectionPatch(xyA=(.84,.08),coordsA=b.transAxes,
+    p=ConnectionPatch(xyA=(.835,.1775),coordsA=b.transAxes,
                       xyB=(.84,.245),coordsB=fig.transFigure,
                       color="black",lw=.9,clip_on=False)
     fig.add_artist(p)
