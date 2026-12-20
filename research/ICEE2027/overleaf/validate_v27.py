@@ -42,7 +42,7 @@ assert set(figures) == expected_figures
 for original in ("figures/alternatives/fig1_v2_schematic.pdf","figures/cad_drivetrain.png","figures/cad_gearbox.png","figures/shared_drive_v15.pdf"):
     assert (ROOT / original).is_file()
 assert "two on the left and one on the right" in TEX
-assert "original robot schematic" in TEX
+assert "original side schematic" in TEX
 assert "completed-robot" not in TEX.lower()
 assert len(figures) == 10 and all((ROOT / f).is_file() for f in figures)
 assert (ROOT / "figures/robot_cad_v27_preview.png").is_file()
