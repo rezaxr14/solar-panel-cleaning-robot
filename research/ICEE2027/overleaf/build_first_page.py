@@ -32,6 +32,12 @@ def plain_latex(s: str) -> str:
     s = re.sub(r"\\(?:mathrm|text|operatorname)\{([^{}]*)\}", r"\1", s)
     s = s.replace(r"\,", " ").replace(r"\;", " ").replace(r"\:", " ")
     s = s.replace(r"\circ", "°").replace(r"\times", "×")
+    for command, symbol in ((r"\mu", "μ"), (r"\alpha", "α"), (r"\beta", "β"),
+                            (r"\theta", "θ"), (r"\rho", "ρ"), (r"\eta", "η"),
+                            (r"\sigma", "σ"), (r"\Delta", "Δ")):
+        s = s.replace(command, symbol)
+    s = s.replace("^2", "²").replace("^3", "³")
+    s = s.replace("---", "—").replace("--", "–")
     s = s.replace(r"\%", "%").replace(r"\_", "_")
     s = s.replace("$", "").replace("~", " ")
     s = s.replace("\\\\", "\n")
@@ -50,6 +56,8 @@ def build(tex_path: Path, output: Path) -> None:
     affiliation_block = braced_after(tex, r"\IEEEauthorblockA")
     abstract_match = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", tex, re.S)
     abstract = plain_latex(abstract_match.group(1)) if abstract_match else ""
+    if abstract_match and r"\mu" in abstract_match.group(1):
+        assert "μ" in abstract, "Missing friction coefficient symbol in Word abstract"
     keywords_match = re.search(r"\\begin\{IEEEkeywords\}(.*?)\\end\{IEEEkeywords\}", tex, re.S)
     keywords = plain_latex(keywords_match.group(1)) if keywords_match else ""
 
