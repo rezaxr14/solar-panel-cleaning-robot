@@ -24,6 +24,14 @@ jobs:
         with:
           ref: research/icee2027
 
+      - name: Recompute matched-envelope path-retiming baselines
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet numpy scipy matplotlib pandas
+          cd research/ICEE2027/overleaf
+          python baselines_v19.py
+
       - name: Compile manuscript PDF
         uses: xu-cheng/latex-action@v3
         with:
