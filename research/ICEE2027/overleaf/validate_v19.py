@@ -77,6 +77,24 @@ assert list(retiming["gap_pct"].round(8)) == [
 ]
 assert retiming["gap_pct"].max() < 0.00005
 
+# Recomputed baseline comparison uses the same selected 35:1 / 0.60 N m
+# force envelope for all three path-retiming methods.
+baselines = pd.read_csv(ROOT / "baselines_v19.csv")
+assert set(baselines["method"]) == {
+    "adaptive_exchange", "fixed_collocation", "reachability"
+}
+assert set(baselines["step_s"]) == {0.20, 0.05}
+for row in baselines.itertuples():
+    close(row.traction_capacity_N, 144.937515, 0.001,
+          "Baseline traction capacity")
+    close(row.drive_capacity_N, 159.511549, 0.001,
+          "Baseline drive capacity")
+    close(row.uphill_accel_limit_m_s2, 0.1360683, 1e-6,
+          "Baseline uphill acceleration limit")
+    assert row.feasible_duration_s >= row.raw_duration_s - 1e-7
+adaptive_rows = baselines[baselines["method"] == "adaptive_exchange"]
+assert adaptive_rows["gap_pct"].max() < 0.00005
+
 # Marker-spacing sensitivity.
 markers = pd.read_csv(ROOT / "marker_spacing_v18.csv")
 nominal = markers[
