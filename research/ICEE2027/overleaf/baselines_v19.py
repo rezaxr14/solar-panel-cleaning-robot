@@ -18,6 +18,11 @@ ROOT = Path(__file__).resolve().parent
 
 def main():
     params, traction, drive, a_lower, a_upper = capacities(35.0, 5.0, 0.60)
+    common = dict(
+        traction_capacity_N=traction,
+        drive_capacity_N=drive,
+        uphill_accel_limit_m_s2=a_upper,
+    )
     rows = []
 
     for step in (0.20, 0.05):
@@ -46,6 +51,7 @@ def main():
             gap_pct=100.0 * (fixed_upper - fixed_lower) / fixed_lower,
             rows=fixed_rows, runtime_s=fixed_runtime,
             peak_speed_ratio=fixed_speed, peak_accel_ratio=fixed_accel,
+            **common,
         ))
 
         # Two-pass reachability baseline, independently implemented from the
@@ -67,7 +73,7 @@ def main():
             raw_duration_s=reach_raw, feasible_duration_s=reach_feasible,
             lower_bound_s="", gap_pct="", rows=reach_rows,
             runtime_s=reach_runtime, peak_speed_ratio=reach_speed,
-            peak_accel_ratio=reach_accel,
+            peak_accel_ratio=reach_accel, **common,
         ))
 
         # Adaptive polynomial-extrema exchange on the identical cells.
@@ -79,7 +85,7 @@ def main():
             lower_bound_s=adaptive["lower"], gap_pct=adaptive["gap_pct"],
             rows=cell_count * 27 + adaptive["cuts"],
             runtime_s=adaptive["runtime"],
-            peak_speed_ratio="", peak_accel_ratio="",
+            peak_speed_ratio="", peak_accel_ratio="", **common,
         ))
 
         print({
