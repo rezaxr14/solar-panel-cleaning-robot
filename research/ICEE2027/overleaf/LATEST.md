@@ -1,13 +1,14 @@
 # Latest manuscript package
 
-- Current version: **V18**
+- Current manuscript: **V19**
 - Main LaTeX file: `main.tex`
-- Full source archive: `ICEE2027_Overleaf.zip`
+- Overleaf source archive: `ICEE2027_Overleaf.zip`
 - Compiled preview: `preview.pdf`
 - First-page Word companion: `ICEE2027_first_page.docx`
-- Validation command: `python validate_v18.py`
-- Last verified automated GitHub Actions build: **20 December 2026**; see the repository Actions history for the run record.
-- PDF build: pdfLaTeX, 11 pages; no unresolved citations/references, no overfull boxes, and final two-column layout balanced with `flushend`. A few non-fatal underfull-box notices remain.
-- Automated numerical validation: **PASS** — 23 figure references, 14 citations, 3 final-design retiming cases, 8 marker-spacing cases, plus controller and step-transition claim checks.
+- Validation command: `python validate_v19.py`
+- Manuscript content: 10 in-text graphics and 11 cited references.
+- Numerical results: three final-design retiming cases, eight marker-spacing cases, and a matched 96-case PID/observer comparison.
+- Scope: simulation-based drivetrain sizing, force-constrained path retiming, and longitudinal feedback/localization. No physical prototype performance or obstacle-crossing capability is claimed.
+- Archive policy: only the manuscript, bibliography, IEEE class/style files, and cited figure assets are included in the Overleaf ZIP. Internal review notes, audit documents, scripts, CSV files, and historical illustrations are excluded.
+- Build status and artifact timestamps are recorded by the GitHub Actions run history.
 
-Current figures remain in their relevant sections. Earlier mechanical/CAD/animation illustrations and the superseded observer-ablation figure remain after the references.
