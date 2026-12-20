@@ -123,10 +123,10 @@ for phrase in ("210.476", "193.921", "2.379", "3.225", "80.5\\%", "81.7\\%"):
     assert phrase in TEX, f"Matched benchmark missing from manuscript: {phrase}"
 
 # Section order: controller methodology precedes the results section.
-section_names = re.findall(r"\\section\\{([^}]+)\\}", TEX)
+section_names = re.findall(r"\\section\{([^}]+)\}", TEX)
 assert section_names.index("Longitudinal Feedback and Localization") < section_names.index("Numerical Results")
 assert "Discussion and Limitations" in section_names
-assert not re.search(r"\\bwe\\b", TEX, flags=re.IGNORECASE)
+assert not re.search(r"\bwe\b", TEX, flags=re.IGNORECASE)
 
 # Marker-spacing sensitivity.
 markers = pd.read_csv(ROOT / "marker_spacing_v18.csv")
