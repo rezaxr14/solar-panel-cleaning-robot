@@ -19,6 +19,9 @@
 - Added the STEP directory option to the geometry extraction script.
 
 ## Validation
+- Replaced the late manual `\\balance` call with automatic `flushend` column balancing; the final CI compile has no balance warning or overfull boxes.
+- Added `validate_v18.py` to the GitHub Actions build. It checks figure/citation coverage and cross-checks retiming, marker-spacing, controller and obstacle-mode claims against the archived CSVs.
+- Removed the empty temporary `.tmp` file from the Overleaf folder and excluded temporary files from the source archive.
 - Recompiled the paper to 11 pages.
 - Checked all 23 figure references and 14 bibliography citations.
 - Cross-checked the final retiming, marker, controller and step-transition claims against the archived CSV files.
