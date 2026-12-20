@@ -44,6 +44,7 @@ jobs:
           python obstacle_screen_v20.py
           python gear_screen_v20.py
           python plot_v20.py
+          python operating_margins_v21.py
 
       - name: Compile manuscript PDF
         uses: xu-cheng/latex-action@v3
@@ -86,6 +87,6 @@ jobs:
           find research/ICEE2027/overleaf -type f \( -name '*.pyc' -o -name '*.pyo' -o -name '*.tmp' \) -delete
           git add -A research/ICEE2027/overleaf
           if ! git diff --cached --quiet; then
-            git commit -m "Materialize ICEE Overleaf project (V20 refresh)"
+            git commit -m "Materialize ICEE Overleaf project (V21 refresh)"
             git push origin research/icee2027
           fi

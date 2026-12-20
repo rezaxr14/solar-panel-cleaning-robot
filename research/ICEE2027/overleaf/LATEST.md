@@ -1,6 +1,6 @@
 # Latest manuscript package
 
-- Current manuscript: **V20**
+- Current manuscript: **V21**
 - Main LaTeX file: main.tex
 - Overleaf source archive: ICEE2027_Overleaf.zip
 - Compiled preview: preview.pdf (rebuilt by the branch workflow)
@@ -12,3 +12,6 @@
 - Obstacle scope: necessary-condition force screen only; no successful traversal or physical validation is claimed.
 - Gear scope: stress-demand estimates only; no material-specific safety factor, pitting life or allowable peak torque is claimed.
 - Build outputs: ICEE2027_Overleaf.zip, preview.pdf, ICEE2027_first_page.docx, generated V20 figures and CSVs.
+
+- V21 additions: signed descent power, minimum step motor torque, residual brush torque limit, and wheel-speed compatibility. Reproduce with python operating_margins_v21.py.
+- The preview remains tracked at preview.pdf in this GitHub directory, alongside the DOCX and source ZIP.

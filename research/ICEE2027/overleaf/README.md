@@ -1,11 +1,11 @@
-# ICEE 2027 — Manuscript source package (V20)
+# ICEE 2027 — Manuscript source package (V21)
 
 **Main manuscript:** main.tex  
 **Overleaf source archive:** ICEE2027_Overleaf.zip  
 **Compiled preview:** preview.pdf  
 **First-page Word companion:** ICEE2027_first_page.docx
 
-V20 develops the shared wheel--brush drivetrain study and restores two mechanical analyses as explicit, reproducible contributions rather than deleting them when their initial claims were too broad.
+V21 extends the directional power and obstacle operating-margin calculations. The underlying V20 study develops the shared wheel--brush drivetrain study and restores two mechanical analyses as explicit, reproducible contributions rather than deleting them when their initial claims were too broad.
 
 ## Manuscript contributions
 
@@ -31,7 +31,12 @@ Run these commands from the Overleaf directory:
 - python obstacle_screen_v20.py
 - python gear_screen_v20.py
 - python plot_v20.py
+- python operating_margins_v21.py
 - python package_overleaf.py
 - python validate_v20.py
 
 The step model is a prescribed single-wheel pivot with a constant-assist interval. The gear model is a preliminary Lewis/Hertz stress-demand calculation. Neither substitutes for multibody contact validation or an ISO 6336 rating using verified material, manufacturing, lubrication and life data.
+
+## V21 engineering design requirements
+
+The new step threshold, wheel compatibility and descent power CSV files quantify minimum actuator torque, residual brush load and relative wheel motion. They are generated and checked before the PDF is compiled. The tracked preview PDF is retained at the stable repository path; older previews remain accessible in Git history.
