@@ -9,7 +9,7 @@ The obstacle-transition and gear-strength contributions were restored and develo
 - Restored a 10-mm step-transition subsection, its free-body figure and a generated feasibility figure.
 - The model couples local wheel/step contact normal, friction-cone feasibility, remaining-wheel traction and the shared-drive torque budget.
 - A constant assistance force is solved over the complete prescribed 1-s pivot profile, not selected at one convenient instant.
-- At 25 degrees, 25% local load, \(\mu=0.8\), 10 N external drag and a 1-s transition, the 0.7-N m torque-floor case is infeasible with 0.60-N m brush torque (assist lower bound 41.3 N; upper bound -19.7 N). Disengaging the brush branch gives 41.3–45.7 N. At the 2.39-N m motor nameplate torque, the same brush-engaged case also gives 41.3–45.7 N.
+- At 25 degrees, 25% local load, \(\mu=0.8\), 10 N external drag and a 1-s transition, the 0.7-N m torque-floor case is infeasible with 0.60-N m brush torque (assist lower bound 41.3 N; upper bound -20.4 N). Disengaging the brush branch gives 41.3–45.7 N. At the 2.39-N m motor nameplate torque, the same brush-engaged case also gives 41.3–45.7 N.
 - The full 81-case sweep per motor/brush condition is retained in step_transition_v20.csv; the script repeats the calculation at 4,001 samples to check the 2,001-sample feasibility classification.
 - The paper explicitly labels this a necessary-condition force screen, not proof of traversal. Chassis pitch, multi-wheel contact, impact, compliance, guide retention, clutch transients and the 50-mm lateral transition remain unvalidated.
 

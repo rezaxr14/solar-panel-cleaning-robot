@@ -22,7 +22,7 @@ For \(\lambda=0.25\), \(\mu=0.8\), 10 N external drag and a 1-s pivot:
 
 | Motor torque | Brush torque | Admissible assist interval | Result |
 |---:|---:|---:|---|
-| 0.70 N m | 0.60 N m | Empty (lower 41.3 N; upper -19.7 N) | Infeasible |
+| 0.70 N m | 0.60 N m | Empty (lower 41.3 N; upper -20.4 N) | Infeasible |
 | 0.70 N m | 0 N m | 41.3–45.7 N | Feasible screen |
 | 2.39 N m | 0.60 N m | 41.3–45.7 N | Feasible screen |
 
