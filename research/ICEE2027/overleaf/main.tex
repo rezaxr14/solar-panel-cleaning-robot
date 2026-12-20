@@ -183,7 +183,15 @@ The speed constraint uses the maximum of $|q_j'|$ on the cell. The acceleration 
 J_i=\frac{2h_i}{\sqrt{w_i}+\sqrt{w_{i+1}}},\qquad \min J=\sum_iJ_i.
 \label{eq:objective}
 \end{equation}
-The objective is convex and the cell constraints are linear. A feasible initial solution is obtained by phase-wise time dilation; conditional-gradient iterations and line search then improve it. The Frank--Wolfe linearization gap supplies a lower bound for the discretized convex problem \cite{jaggi}.
+The objective is convex and the cell constraints are linear. The phase-wise baseline applies one constant dilation factor to each stationary phase:
+\begin{equation}
+k_p=\max\!\left\{1,\max_{j,u\in p}\left(
+\frac{|q_j'(u)|}{V_j},
+\sqrt{\frac{[q_j''(u)]_+}{a_j^+}},
+\sqrt{\frac{[q_j''(u)]_-}{a_j^-}}
+\right)\right\},\qquad w(u)=k_p^{-2},
+\end{equation}
+where $[x]_+=\max(x,0)$ and $[x]_-=\min(x,0)$. This baseline slows each phase uniformly without redistributing speed within it. The adaptive optimizer improves this feasible initial solution using conditional-gradient iterations and line search. The Frank--Wolfe linearization gap supplies a lower bound for the discretized convex problem \cite{jaggi}.
 
 \subsection{Adaptive polynomial-extrema exchange}
 The exchange algorithm begins with an outer relaxation that enforces speed and acceleration inequalities at three points per cell. After solving the relaxation, it evaluates the exact polynomial extrema by finding the roots of the derivative polynomials. Each violated extremum generates a new linear constraint at that location. The procedure repeats until all normalized violations are below $10^{-6}$ or 12 exchange rounds are reached. A feasible upper bound is obtained by uniformly dilating the candidate in time until all exact polynomial extrema satisfy the limits. The resulting interval $[L_h,U_h]$ brackets the optimum of the selected piecewise-affine grid. These are floating-point numerical bounds, not exact-arithmetic certificates and not bounds on an unrestricted continuous-time problem.
@@ -267,7 +275,7 @@ Source (s)&Phase-wise (s)&Adaptive (s)&Reduction (\%)&Gap (\%)\\\midrule
 \label{fig:exchange}
 \end{figure}
 
-The three retiming methods were compared on identical path cells and the selected 35:1 / 0.60-N\,m force envelope at two grid resolutions (Table~\ref{tab:solver}). Adaptive exchange returns feasible durations of 195.893 s and 193.664 s at $h=0.20$ and 0.05 s, respectively, with relative numerical gaps below 0.00005\%. It uses 5,953 and 22,378 constraint rows, 80.5\% and 81.7\% fewer than 17-point fixed collocation. Its wall-clock runtime is higher: 2.379 s and 3.225 s, compared with 0.624 s and 2.256 s for fixed collocation. The independent two-pass reachability implementation has runtimes of 0.608 s and 2.451 s and feasible durations of 210.476 s and 193.921 s at the same grid resolutions. This implementation follows the structure of TOPP-RA \cite{pham}; it is not the published TOPP-RA software. Adaptive exchange is therefore distinguished by its tighter same-grid numerical bound and smaller constraint set, not by lower computation time.
+The three retiming methods were compared on identical path cells and the selected 35:1 / 0.60-N\,m force envelope at two grid resolutions (Table~\ref{tab:solver}). Adaptive exchange returns feasible durations of 195.893 s and 193.664 s at $h=0.20$ and 0.05 s, respectively, with relative numerical gaps below 0.00005\%. It uses 5,953 and 22,378 constraint rows, 80.5\% and 81.7\% fewer than 17-point fixed collocation. Its wall-clock runtime is higher: 2.379 s and 3.225 s, compared with 0.624 s and 2.256 s for fixed collocation. The independent two-pass reachability implementation has runtimes of 0.608 s and 2.451 s and feasible durations of 210.476 s and 193.921 s at the same grid resolutions. This implementation follows the structure of TOPP-RA \cite{pham}; it is not the published TOPP-RA software. Adaptive exchange is therefore distinguished by its tighter same-grid numerical bound and smaller constraint set, not by lower computation time. Wall-clock runtimes are single-run measurements from the same execution environment and are included for relative comparison; they are not platform-independent estimates of computational complexity.
 
 \begin{table}[t]
 \centering
