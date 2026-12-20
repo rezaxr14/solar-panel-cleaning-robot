@@ -60,6 +60,16 @@ H.~Pham and Q.-C. Pham, ``A new approach to time-optimal path parameterization
   output current 5.5 A continuous and 16.9 A maximum; built-in braking
   resistor; accessed Dec. 20, 2026. \url{https://www.omc-stepperonline.com}.
 
+\bibitem{iso6336_2_2019}
+\emph{ISO 6336-2:2019, Calculation of load capacity of spur and helical
+  gears---Part 2: Calculation of surface durability (pitting)}, International
+  Organization for Standardization, Geneva, Switzerland, 2019.
+
+\bibitem{iso6336_3_2019}
+\emph{ISO 6336-3:2019, Calculation of load capacity of spur and helical
+  gears---Part 3: Calculation of tooth bending strength}, International
+  Organization for Standardization, Geneva, Switzerland, 2019.
+
 \bibitem{fritsch}
 F.~N. Fritsch and J.~Butland, ``A method for constructing local monotone
   piecewise cubic interpolants,'' \emph{SIAM Journal on Scientific and
