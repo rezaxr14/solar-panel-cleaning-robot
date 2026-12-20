@@ -46,7 +46,7 @@ jobs:
           root=Path('research/ICEE2027/overleaf')
           out=root/'ICEE2027_Overleaf.zip'
           excluded={'ICEE2027_Overleaf.zip','preview.pdf','ICEE2027_first_page.docx','main.pdf'}
-          suffixes={'.aux','.log','.fls','.fdb_latexmk','.blg','.out','.toc','.pyc'}
+          suffixes={'.aux','.log','.fls','.fdb_latexmk','.blg','.out','.toc','.pyc','.tmp'}
           with zipfile.ZipFile(out,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=8) as z:
               for p in sorted(root.rglob('*')):
                   if not p.is_file(): continue
@@ -56,6 +56,7 @@ jobs:
                   z.write(p,rel.as_posix())
           PY
           fi
+          find "$OVERLEAF" -type f -name '*.tmp' -delete
 
       - name: Compile manuscript PDF
         uses: xu-cheng/latex-action@v3
@@ -68,10 +69,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --quiet python-docx
+          python -m pip install --quiet python-docx pandas
           cd research/ICEE2027/overleaf
+          python validate_v18.py
           python build_first_page.py --tex main.tex --output ICEE2027_first_page.docx
           cp main.pdf preview.pdf
+          test -s preview.pdf
+          test -s ICEE2027_first_page.docx
+          test -s ICEE2027_Overleaf.zip
           rm -f main.pdf *.aux *.log *.fls *.fdb_latexmk *.out *.toc *.synctex.gz
 
       - name: Commit refreshed project and artifacts
