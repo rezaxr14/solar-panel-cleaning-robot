@@ -1,13 +1,15 @@
 # Latest manuscript package
 
-- Current source: **V25**
+- Current source: **V26**
 - Main manuscript: main.tex
 - Tracked PDF: preview.pdf
 - Overleaf archive: ICEE2027_Overleaf.zip
 - Word companion: ICEE2027_first_page.docx
-- Validation: python validate_v25.py
-- Graphics: 12; earlier original assets preserved.
+- Validation: python validate_v26.py
+- Graphics: 10 embedded files; Fig. 1 combines original CAD images and face-on STEP projections, Fig. 2 is redrawn at column width. Earlier original assets preserved.
 - References: 15.
 - New analyses: candidate gear contact calculations, independent controller calibration, force-headroom and transition-preview sensitivity.
 - The build generates the scientific result table from simulation output before compilation.
 - The PDF/ZIP/DOCX are updated only after successful validation.
+
+- Reproduce Figures 1 and 2 with `python revise_cad_figures_v26.py` (CadQuery, Matplotlib, Pillow; original PICS and MATLAB directories required).

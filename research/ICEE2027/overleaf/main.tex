@@ -25,14 +25,12 @@ In the robot considered here, a single motor drives both the traction wheels and
 The contribution is a shared-drive design framework in which a common torque budget links the mechanical and motion-control problems. It combines discrete gear selection and tooth-load estimates, a coupled obstacle contact and actuator envelope, and polynomial-extrema retiming with disturbance-observer tracking. Absolute-marker spacing is further related to bounded localization error. The comparison with phase-wise dilation, fixed collocation, reachability and filtered PID evaluates the numerical methods within the modeled architecture.
 
 \section{Robot Architecture and Shared-Drive Model}
-The robot uses longitudinal drive wheels, two dry roller brushes, a two-stage spur gearbox, and lateral guide wheels (Fig.~\ref{fig:robot}). The first stage supplies the brush take-off; the second stage supplies the wheels. The total mass is 28.01 kg and the wheel radius is 30 mm. The existing transmission is $G_1=5$ and $G_2=6$ ($30{:}1$); the selected high-load redesign retains the first stage and replaces the second-stage driven gear with a $7{:}1$ pair, giving $G=35{:}1$. The $30{:}1$ arrangement is retained as the baseline for design comparisons. Table~\ref{tab:design} summarizes both configurations and the conditional uncertainty ranges used below.
+The robot uses a three-wheel arrangement (two on the left and one on the right), two dry roller brushes, a two-stage spur gearbox, and a lateral guidance mechanism (Fig.~\ref{fig:robot}). The first stage supplies the brush take-off; the second stage supplies the wheels. The total mass is 28.01 kg and the wheel radius is 30 mm. The existing transmission is $G_1=5$ and $G_2=6$ ($30{:}1$); the selected high-load redesign retains the first stage and replaces the second-stage driven gear with a $7{:}1$ pair, giving $G=35{:}1$. The $30{:}1$ arrangement is retained as the baseline for design comparisons. Table~\ref{tab:design} summarizes both configurations and the conditional uncertainty ranges used below.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=.78\textwidth]{figures/alternatives/fig1_v2_schematic.pdf}\\[1mm]
-\includegraphics[width=.46\textwidth,height=30mm,keepaspectratio]{figures/cad_assembly.png}\hfill
-\includegraphics[width=.46\textwidth,height=30mm,keepaspectratio]{figures/cad_drivetrain.png}
-\caption{Functional layout and CAD views of the PV cleaning robot: traction wheels, roller brushes, gearbox, and lateral guide wheels.}
+\includegraphics[width=\textwidth]{figures/robot_cad_v26.pdf}
+\caption{Robot architecture: (a) assembled CAD model; (b) open drivetrain with two left wheels and one right wheel, the original side view of the boxed gear region, and face-on STEP projections of the two baseline gear meshes in separate axial planes.}
 \label{fig:robot}
 \end{figure*}
 
@@ -63,7 +61,7 @@ The selected catalog actuator candidate is the brake-equipped A6M80-750H2B1-M17:
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{figures/shared_drive_v15.pdf}
+\includegraphics[width=\columnwidth]{figures/shared_drive_v26.pdf}
 \caption{Reduced-order model: (a) longitudinal force balance on the inclined panel; (b) branch-specific torque flow through the shared drivetrain.}
 \label{fig:drive}
 \end{figure}

@@ -1,0 +1,204 @@
+"""Publication figures from original SolidWorks exports and analytical model.
+No synthetic robot geometry: Fig. 1 uses PICS/09, PICS/21, PICS/06 and the
+four original STEP tooth profiles with their Simscape assembly transforms.
+"""
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle, Polygon, FancyArrowPatch, Arc, ConnectionPatch
+from matplotlib.collections import PolyCollection, LineCollection
+from PIL import Image
+import cadquery as cq
+
+ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parents[2]
+FIG = ROOT / "figures"
+FIG.mkdir(exist_ok=True)
+plt.rcParams.update({"font.family":"DejaVu Sans", "font.size":8, "pdf.fonttype":42,
+                     "axes.spines.top":False, "axes.spines.right":False})
+INK="#18232c"; BLUE="#205b7c"; ORANGE="#a34e24"; GRAY="#62727d"
+
+def clean(ax):
+    ax.set_axis_off()
+def photo(ax, file, crop):
+    im=Image.open(REPO/"PICS"/file).convert("RGB").crop(crop)
+    ax.imshow(im, interpolation="antialiased")
+    clean(ax)
+    return im
+def label(ax, text, xy, xytext, ha="center"):
+    ax.annotate(text, xy=xy, xytext=xytext, ha=ha, va="center", fontsize=8,
+                color=INK, arrowprops=dict(arrowstyle="-",lw=.75,color=INK),
+                bbox=dict(fc="white",ec="none",pad=1.0),annotation_clip=False)
+def panel(ax, text):
+    ax.text(0,1.025,text,transform=ax.transAxes,ha="left",va="bottom",
+            fontsize=9,fontweight="bold",color=INK)
+
+# Read local transforms within the original gearbox subassembly.
+xml=ET.parse(REPO/"MATLAB"/"Assem1.xml")
+for node in xml.iter():
+    node.tag=node.tag.split("}")[-1]
+box=next(e for e in xml.iter("Instance") if e.get("name")=="Gear Box Assem-1")
+names=("Pinion 1","Gear 1","Pinion 2","Gear 2")
+poses={}
+for name in names:
+    node=next(e for e in box.iter("Instance") if e.get("name")==name+"-1")
+    T=node.find("Transform")
+    R=np.fromstring(T.findtext("Rotation"),sep=" ").reshape(3,3)
+    p=1000*np.fromstring(T.findtext("Translation"),sep=" ")
+    assert np.allclose(R.T@R,np.eye(3),atol=1e-7)
+    assert np.allclose(R[:,2],[0,0,1],atol=1e-7)
+    poses[name]=(R,p)
+assert abs(np.linalg.norm(poses["Gear 1"][1][:2]-poses["Pinion 1"][1][:2])-54)<.01
+assert abs(np.linalg.norm(poses["Gear 2"][1][:2]-poses["Pinion 2"][1][:2])-126)<.01
+assert np.allclose(poses["Gear 1"][1][:2],poses["Pinion 2"][1][:2],atol=.01)
+assert abs(poses["Gear 1"][1][2]-poses["Pinion 2"][1][2])>30
+
+def gear_face(name):
+    s=cq.importers.importStep(str(REPO/"MATLAB"/(name+"_Default_sldprt.STEP"))).val()
+    candidates=[f for f in s.Faces() if f.geomType()=="PLANE" and abs(f.normalAt().z)>.999]
+    assert candidates,name
+    # The large annular end face contains the actual tooth boundary and holes.
+    f=max(candidates,key=lambda q:q.Area())
+    expected={"Pinion 1":10,"Gear 1":46,"Pinion 2":20,"Gear 2":110}[name]
+    bb=f.BoundingBox()
+    assert abs(max(bb.xlen,bb.ylen)/2-expected)<.6,(name,bb.xlen,bb.ylen)
+    return f
+
+def xy(v,name,origin):
+    R,p=poses[name]
+    arr=np.array([q.toTuple() for q in v])@R.T+p
+    arr=arr-origin
+    return np.column_stack((-arr[:,1],arr[:,0]))
+
+def draw_gear(ax,name,origin,color):
+    face=gear_face(name)
+    verts,tri=face.tessellate(.025)
+    pts=xy(verts,name,origin)
+    ax.add_collection(PolyCollection(pts[np.asarray(tri,dtype=int)],facecolor=color,
+                                   edgecolors="none",antialiased=False))
+    outlines=[]
+    for wire in face.Wires():
+        for edge in wire.Edges():
+            vv,_=edge.sample(.025)
+            outlines.append(xy(vv,name,origin))
+    ax.add_collection(LineCollection(outlines,colors=INK,linewidths=.38))
+    p=poses[name][1]-origin
+    ax.plot(-p[1],p[0],"+",color=BLUE,ms=5,mew=.7,zorder=10)
+
+def gear_pair(ax,pinion,gear,stage,teeth,distance):
+    origin=poses[pinion][1]
+    draw_gear(ax,gear,origin,"#d5d9dc")
+    draw_gear(ax,pinion,origin,"#a8c0ce")
+    rp={"Pinion 1":10,"Pinion 2":20}[pinion]
+    rg={"Gear 1":46,"Gear 2":110}[gear]
+    ax.set(xlim=(-rp-7,distance+rg+7),ylim=(-rg-9,rg+11),aspect="equal")
+    clean(ax)
+    ax.set_title(f"Stage {stage}: {teeth} teeth",fontsize=8,pad=2,color=INK)
+    ax.text(.5,-.045,f"{distance} mm shaft spacing",transform=ax.transAxes,
+            ha="center",va="top",fontsize=7,color=GRAY)
+
+def fig1():
+    fig=plt.figure(figsize=(7.05,4.55),facecolor="white")
+    a=fig.add_axes([.025,.725,.95,.215])
+    # Original assembled CAD, without recasting or inventing wheel positions.
+    photo(a,"09.png",(60,105,1620,595))
+    panel(a,"(a) Complete robot assembly")
+    label(a,"Auxiliary PV module",(670,148),(620,20))
+    label(a,"Stereo camera",(812,265),(1030,460))
+    label(a,"Servo motor",(1490,80),(1440,10))
+
+    b=fig.add_axes([.025,.445,.95,.215])
+    # Original open drivetrain clearly exposes the 2-left / 1-right layout.
+    photo(b,"21.png",(20,40,1390,350))
+    panel(b,"(b) Open drivetrain and gear detail")
+    # Coordinates are local to the crop. Enclose only the original gear region.
+    rect=Rectangle((1090,88),95,211,fill=False,ec="black",lw=1.5,zorder=12)
+    b.add_patch(rect)
+    label(b,"Left wheel 1",(35,40),(105,9),ha="left")
+    label(b,"Left wheel 2",(46,250),(145,287),ha="left")
+    label(b,"Roller brushes",(645,158),(655,22))
+    label(b,"Right wheel",(1065,215),(950,284))
+    label(b,"Motor",(1300,115),(1325,15))
+
+    # The section is reproduced directly from the existing side-view asset.
+    side=fig.add_axes([.035,.055,.245,.32])
+    photo(side,"06.png",(1490,255,1655,530))
+    side.set_title("Existing side view",fontsize=8,pad=2,color=INK)
+    c=fig.add_axes([.31,.066,.29,.31])
+    d=fig.add_axes([.63,.066,.34,.31])
+    gear_pair(c,"Pinion 1","Gear 1",1,"18/90",54)
+    gear_pair(d,"Pinion 2","Gear 2",2,"18/108",126)
+    fig.text(.64,.407,"Face-on STEP projections (separate mesh planes)",
+             ha="center",fontsize=8,fontweight="bold",color=INK)
+    # A black leader links the boxed original region to the detail group.
+    p=ConnectionPatch(xyA=(1137.5,299),coordsA=b.transData,
+                      xyB=(.84,.425),coordsB=fig.transFigure,
+                      color="black",lw=.85,clip_on=False)
+    fig.add_artist(p)
+    fig.lines.append(plt.Line2D([.035,.97],[.425,.425],transform=fig.transFigure,
+                               color="black",lw=.85))
+    fig.savefig(FIG/"robot_cad_v26.pdf",dpi=300)
+    plt.close(fig)
+
+def arrow(ax, start, end, text=None, at=None, color=INK, lw=1.25):
+    ax.add_patch(FancyArrowPatch(start,end,arrowstyle="-|>",mutation_scale=10,
+                                lw=lw,color=color,zorder=10,shrinkA=0,shrinkB=0))
+    if text:
+        ax.text(*at,text,color=color,ha="center",va="center",fontsize=8.5,zorder=12,
+                bbox=dict(fc="white",ec="none",pad=.7))
+
+def fig2():
+    fig=plt.figure(figsize=(3.42,3.65),facecolor="white")
+    a=fig.add_axes([.035,.485,.93,.47])
+    a.set(xlim=(-.22,4.35),ylim=(-.35,2.7),aspect="equal");clean(a)
+    panel(a,"(a) Longitudinal force balance")
+    angle=np.deg2rad(25)
+    t=np.array([np.cos(angle),np.sin(angle)])
+    n=np.array([-np.sin(angle),np.cos(angle)])
+    O=np.array([.30,.05]); P=lambda s,h: O+s*t+h*n
+    a.plot(*np.array([P(0,0),P(3.9,0)]).T,lw=1.6,color=INK)
+    a.plot([O[0],O[0]+1.13],[O[1],O[1]],ls=":",lw=.7,color=GRAY)
+    a.add_patch(Arc(O,1.4,1.4,theta1=0,theta2=25,color=INK,lw=.8))
+    a.text(1.13,.16,r"$\alpha$",fontsize=9)
+    # Reduced rigid-body silhouette, not a count or location of actual wheels.
+    a.add_patch(Polygon(np.array([P(1.12,.08),P(2.65,.08),P(2.65,.68),P(1.12,.68)]),
+                        closed=True,facecolor="#e6edf1",edgecolor=INK,lw=1.05,zorder=4))
+    C=P(1.885,.38)
+    a.plot(*C,"o",ms=3,color=INK,zorder=8)
+    a.text(*P(1.70,.49),"COM",fontsize=6.5,color=GRAY)
+    arrow(a,C,C+np.array([0,-.92]),r"$mg$",C+np.array([.23,-.75]))
+    arrow(a,P(1.885,0),P(1.885,1.08),r"$N$",P(1.885,1.24))
+    arrow(a,P(2.65,.12),P(3.55,.12),r"$F_x$",P(3.5,.34),BLUE)
+    arrow(a,P(1.12,.11),P(.35,.11),r"$R_e$",P(.52,.33),ORANGE)
+    arrow(a,P(2.9,.70),P(3.6,.70),r"$+x$",P(3.64,.91),GRAY,.9)
+    a.text(.025,-.055,"Forces shown for uphill travel.",transform=a.transAxes,
+           fontsize=7,color=GRAY)
+
+    z=fig.add_axes([.035,.045,.93,.38]);z.set(xlim=(0,4.6),ylim=(0,2.35));clean(z)
+    panel(z,"(b) Shared-drive torque allocation")
+    def block(x,y,w,h,text,fc="#f1f5f7"):
+        z.add_patch(Rectangle((x,y),w,h,fc=fc,ec=INK,lw=.9))
+        z.text(x+w/2,y+h/2,text,ha="center",va="center",fontsize=7.8,color=INK)
+    block(.05,1.42,1.20,.66,"Servo motor\n"+r"$T_m,\omega_m$")
+    block(1.67,1.42,1.20,.66,"Stage 1\n"+r"$G_1,\eta_1$")
+    block(3.29,1.42,1.20,.66,"Stage 2\n"+r"$G_2,\eta_2$")
+    block(1.67,.25,1.20,.68,"Two brushes\n"+r"$T_b$","#f8ede6")
+    block(3.29,.25,1.20,.68,"Drive wheels\n"+r"$r,\ F_x$","#e5eef4")
+    arrow(z,(1.25,1.75),(1.67,1.75),color=BLUE)
+    arrow(z,(2.87,1.75),(3.29,1.75),color=BLUE)
+    arrow(z,(2.27,1.42),(2.27,.93),color=ORANGE)
+    arrow(z,(3.89,1.42),(3.89,.93),color=BLUE)
+    z.text(.07,.82,"Motor torque\nfeeds both\nbranches.",fontsize=7.5,
+           ha="left",va="top",color=GRAY)
+    z.text(2.27,.06,"Brush take-off",ha="center",fontsize=7,color=ORANGE)
+    z.text(3.89,.06,"Traction branch",ha="center",fontsize=7,color=BLUE)
+    fig.savefig(FIG/"shared_drive_v26.pdf")
+    plt.close(fig)
+
+if __name__=="__main__":
+    fig1()
+    fig2()
+    print("PASS: original CAD projections, 54/126-mm centers, three-wheel drivetrain image, and single-column force/torque diagram.",flush=True)
