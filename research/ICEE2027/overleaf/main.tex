@@ -11,7 +11,7 @@ College of Interdisciplinary Science and Technology, University of Tehran, Tehra
 \begin{document}
 \maketitle
 \begin{abstract}
-A shared wheel--brush actuator couples cleaning torque to available traction on inclined photovoltaic arrays. This study integrates drivetrain sizing, obstacle mechanics, constrained path retiming and disturbance-observer control for a 28.01-kg robot. A $35{:}1$ transmission supports the modeled steady-uphill operation at 10 m/min, $25^\circ$ and 0.60-N\,m brush load with a factored torque demand of 0.647 N\,m. For a 10-mm step, an extended design envelope distinguishes wheel-load redistribution, assisting-wheel traction and motor torque. At the high-drag corner, a $40{:}1$ alternative reduces the maximum modeled transition demand from 0.731 to 0.676 N\,m within a specified load-transfer region. Involute mesh analysis quantifies pressure variation during tooth engagement. Adaptive polynomial-extrema exchange reduces a 40-s source path's feasible traversal time by 31.4\% relative to phase-wise dilation. On a tracking-headroom reference, the disturbance observer reduces nominal worst peak error from 2.881 to 0.690 mm relative to filtered PID. Absolute markers yield 80 of 96 combined-stress simulations at or below 1 mm. A bounded localization-error model relates marker spacing to encoder drift, slip and timestamp alignment. The analytical and simulation results establish conditional mechanical and control design requirements.
+A shared wheel--brush actuator couples cleaning torque to traction on inclined photovoltaic arrays. This study integrates transmission sizing, obstacle mechanics, path retiming and disturbance-observer control for a 28.01-kg cleaning robot. Under the assumed $25^\circ$ grade and 0.60-N\,m brush load, a $35{:}1$ transmission requires 0.647 N\,m of factored motor torque at 10 m/min. A 10-mm step analysis relates load redistribution and assisting-wheel traction to the minimum reduction; a $40{:}1$ alternative lowers the worst modeled transition demand from 0.731 to 0.676 N\,m in the specified load-transfer region. Adaptive polynomial-extrema exchange reduces traversal time by 31.4\% relative to phase-wise dilation. Under identical tracking conditions, the disturbance observer reduces nominal worst peak error from 2.881 to 0.690 mm relative to filtered PID. A localization-error budget relates marker spacing to encoder drift, slip and timing skew. The analytical and simulation framework defines coupled actuator, contact and positioning requirements for prototype development.
 \end{abstract}
 \begin{IEEEkeywords}
 photovoltaic cleaning robot, shared drivetrain, traction constraints, force-constrained path retiming, disturbance observer
@@ -104,12 +104,7 @@ For target wheel speed $\omega_w=V_x/r$ and requested uphill acceleration $a_d$,
 \end{equation}
 For $T_c>B>0$, provided the interval is nonempty, the 750-W nameplate limits at $T_b=0.5$ N\,m give $5.98\le G\le56.55$ for the unreserved $a_d=0.2$ m/s$^2$ sizing condition; the speed ceiling is active at the upper end. The reserved worst-case traction bound instead permits 0.136 m/s$^2$. Under the conservative 0.7-N\,m torque floor, the lower bound becomes 28.17 for $T_b=0.5$ N\,m and 31.54 for $T_b=0.6$ N\,m (Fig.~\ref{fig:window}). Thus, 30:1 is feasible for the 0.5-N\,m case but not for 0.6 N\,m at the stress floor. A 35:1 candidate, implemented as $5\times7$, restores the 0.6-N\,m case while keeping motor speed at 1,857 rpm. It requires a 126/18-tooth second stage and a larger module-2 center distance, so it is a packaging redesign rather than a drop-in change.
 
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{figures/motor_selection_v15.pdf}
-\caption{Factored operating point for the 30:1 / 0.50-N\,m baseline relative to the 750-W servo rating; the selected 35:1 / 0.60-N\,m point is reported in the text.}
-\label{fig:motor}
-\end{figure}
+
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figures/design_window.pdf}
@@ -204,12 +199,7 @@ $T_m$ & \multicolumn{2}{c}{Stage 1 (5:1)} & \multicolumn{2}{c}{Stage 2 (7:1)}\\
 \end{tabular}
 \end{table}
 At the nameplate rated torque, the estimated pitch-point pressures are approximately 450 MPa and 397 MPa for stages 1 and 2, respectively; at the catalog peak torque they rise to approximately 841 MPa and 757 MPa. Halving the effective face width doubles the Lewis estimate and increases the Hertz estimate by $\sqrt{2}$. Material selection must compare these demands with fatigue and surface-durability limits for the actual material grade, hardness, heat treatment, gear quality, root geometry, lubrication and duty cycle. The material-specific safety factors require ISO 6336-2 surface-durability and ISO 6336-3 tooth-bending assessment \cite{iso6336_2_2019,iso6336_3_2019}. The 8.36-N\,m case represents a transient catalog load rather than a continuous rating.
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{figures/gear_strength_v20.pdf}
-\caption{Preliminary Lewis root-bending and pitch-point Hertz contact demands for both gearbox stages. Solid curves use the CAD-derived face widths; dashed curves use 50\% effective width. No allowable-stress or safety-factor boundary is implied.}
-\label{fig:gearstress}
-\end{figure}
+
 
 
 \subsection{Contact pressure along the involute mesh}
@@ -226,7 +216,7 @@ L_r&=\sqrt{(r_p+m_g)^2-r_p^2\cos^2\psi}-r_p\sin\psi.
 \end{align}
 The base pitch is $p_b=\pi m_g\cos\psi$ and the contact ratio is $(L_a+L_r)/p_b$. For contact ratios between one and two, single-pair contact occupies $\xi\in[L_r-p_b,p_b-L_a]$. Substituting $R'(\xi)$ into (\ref{eq:hertz}) gives the local line-contact pressure. Full transmitted load is applied in the single-pair region; ideal equal sharing in the two-pair region provides a comparison rather than an elastic load-sharing solution.
 
-The contact ratios for the 5:1, 6:1 and 7:1 meshes are 1.685, 1.695 and 1.703, respectively. At 2.39 N\,m motor torque and 0.60 N\,m brush torque, the maximum single-pair pressures are 499.9 MPa for stage 1 and 443.8 MPa for the 7:1 second stage, approximately 11\% and 12\% above the pitch-point values. The corresponding driven-gear Lewis bending estimates are 29.4 and 23.5 MPa. Figure~\ref{fig:meshcontact} shows the contact-pressure variation and the effect of idealized load sharing. The high-curvature approach region motivates tooth-profile and elastic load-sharing assessment before specifying surface hardness.
+The contact ratios for the 5:1, 6:1 and 7:1 meshes are 1.685, 1.695 and 1.703, respectively. At 2.39 N\,m motor torque and 0.60 N\,m brush torque, the maximum single-pair pressures are 499.9 MPa for stage 1 and 443.8 MPa for the 7:1 second stage, approximately 11\% and 12\% above the pitch-point values. The corresponding driven-gear Lewis bending estimates are 29.4 and 23.5 MPa. For the 136- and 144-tooth alternatives, rated single-pair maxima are 442.3 and 441.2 MPa, respectively, while full-load approach-end pressure rises from 1179 MPa (126 teeth) to 1198 and 1212 MPa. Higher reduction does not uniformly reduce local contact demand; tooth-profile relief and load sharing near engagement remain important. Figure~\ref{fig:meshcontact} shows the contact-pressure variation and the effect of idealized load sharing. The high-curvature approach region motivates tooth-profile and elastic load-sharing assessment before specifying surface hardness.
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figures/mesh_contact_v22.pdf}
@@ -283,12 +273,7 @@ Brush engaged & 2.39 & 0.60 & 41.3--45.7 & Yes\\
 \bottomrule
 \end{tabular}
 \end{table}
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{figures/step_shared_v20.pdf}
-\caption{Shared-drive step-screen feasibility for the 0.7-N\,m torque-floor case at a 1-s pivot and 25\% local load. Green cells indicate a nonempty constant-assist interval; zero brush load restores feasibility only in the lower-drag/higher-friction part of the evaluated envelope.}
-\label{fig:stepscreen}
-\end{figure}
+
 
 
 \subsection{Minimum transition torque and wheel-speed compatibility}
@@ -467,6 +452,8 @@ F_{c,\mathrm{PID}}^\star&=\hat H+17.5\sigma_r\\
 \end{equation}
 where $\hat v_f$ is the filtered encoder velocity and $I$ is the anti-windup integral state. The gains are $k_p=400$ s$^{-2}$, $k_d=35$ s$^{-1}$ and $k_i=2000$ s$^{-3}$. The integral update is $\dot I=x_r-y_c+10(F_c-F_{c,\mathrm{PID}}^\star)/(mk_i)$ with $I$ projected onto $[-0.01,0.01]$ m\,s. Each controller uses 12 gain combinations, selected by minimizing worst peak position error with a speed-violation penalty on 12 interior calibration cases (random seed 281). Evaluation uses 64 parameter vertices and 32 independent interior samples (seed 2027), with all gains fixed.
 
+The actuator-estimator time constant and acceleration-preview horizon serve different functions. A second calibration varies $k_p$, $k_d$, observer bandwidth, preview horizon and resistance adaptation gain independently, retaining the original observer as a candidate. Eleven parameter sets are compared on the 12-case calibration set under nominal and combined loading at 2-ms integration. The selection minimizes maximum peak error with the same speed-violation penalty. The selected parameters are evaluated on the separate 96-case set at 1 and 2 ms; the reference and force constraints remain unchanged.
+
 \subsection{Absolute-position correction}
 Even with perfect tracking in motor-encoder coordinates, a scale error $\epsilon$ produces an absolute displacement error $|x_r\epsilon/(1+\epsilon)|$ \cite{borenstein}. Encoder scale error is corrected using absolute markers spaced at $L=0.25$ m. At a marker event, the sensor reports the known marker coordinate $x_k$ and latches the encoder reading $y_k$. The offset target is $c_k=x_k-y_k$ and is filtered with time constant $\tau_c=50$ ms:
 \begin{equation}
@@ -569,13 +556,16 @@ Spacing (m)&Nominal peak&Nominal pass&Stress peak&Stress pass\\\midrule
 \label{fig:feedback17}
 \end{figure}
 
+\subsection{Controller parameter sensitivity}
+\input{controller_results_v24.tex}
+
 \section{Discussion and Design Implications}
 The 35:1 design shifts the steady uphill bottleneck from actuator torque to tire traction. The obstacle results distinguish a 35:1 brush-limited option from a 40:1 fully loaded candidate, both dependent on load redistribution and adequate assisting traction. The differential wheel-motion requirement remains a kinematic constraint. A localization watchdog links marker reliability to the positioning-error allocation. Involute contact pressures above the pitch-point estimate establish a separate material and tooth-profile requirement.
 
 The design analysis assumes quasi-static load distribution on planar segments, Coulomb friction and fixed transmission efficiency. The obstacle pivot omits chassis pitch, concurrent wheel contacts, impact and tire compliance. Gear fatigue, lubrication, thermal cycling and assembly clearances require material and hardware qualification. Auxiliary-axis torque and jerk are outside the retiming constraints; the longitudinal feedback model assumes reliable marker detection and synchronized latching. Physical validation should measure wheel load, slip, brush torque and closed-loop tracking. Cleaning effectiveness and electrical energy per unit area cannot be inferred from the motion simulations.
 
 \section{Conclusion}
-The coupled wheel--brush drivetrain model identifies a 35:1 reduction that accommodates a 0.60-N\,m brush load at 10 m/min, with a reserved uphill acceleration of 0.136 m/s$^2$. For the modeled 10-mm step, reducing the climbing-wheel load fraction from 0.25 to 0.10 reduces required motor torque from 0.748 to 0.676 N\,m. The rolling geometry requires 5.48 degrees of relative wheel rotation, and single-pair contact pressures reach 499.9 and 443.8 MPa in the two proposed gear meshes. At the high-drag step corner, a 40:1 alternative reduces the maximum modeled loaded torque to 0.676 N\,m in the specified load-transfer region. Adaptive retiming reduces traversal time by 31.4\% relative to phase-wise dilation. The disturbance observer reduces nominal worst peak error by 76.1\% relative to filtered PID, with marker-assisted tracking satisfying the 1-mm target in 80 of 96 combined-stress cases. These analytical and simulation results define mechanical and control targets for physical evaluation.
+The coupled wheel--brush drivetrain model identifies a 35:1 reduction that accommodates a 0.60-N\,m brush load at 10 m/min, with a reserved uphill acceleration of 0.136 m/s$^2$. For the modeled 10-mm step, reducing the climbing-wheel load fraction from 0.25 to 0.10 reduces required motor torque from 0.748 to 0.676 N\,m. The rolling geometry requires 5.48 degrees of relative wheel rotation, and single-pair contact pressures reach 499.9 and 443.8 MPa in the two proposed gear meshes. At the high-drag step corner, a 40:1 alternative reduces the maximum modeled loaded torque to 0.676 N\,m in the specified load-transfer region. Adaptive retiming reduces traversal time by 31.4\% relative to phase-wise dilation. The disturbance observer reduces nominal worst peak error by 76.1\% relative to filtered PID; the controller-parameter study evaluates the sensitivity of the 1-mm target to preview, bandwidth and adaptation. These analytical and simulation results define mechanical and control targets for physical evaluation.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

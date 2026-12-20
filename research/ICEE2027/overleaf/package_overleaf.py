@@ -8,7 +8,7 @@ TEX = (ROOT / "main.tex").read_text(encoding="utf-8")
 figures = re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", TEX)
 if len(figures) != len(set(figures)):
     raise SystemExit("Duplicate figure path in manuscript.")
-required = ["main.tex", "references.bib", "main.bbl", "IEEEtran.cls", "IEEEtran.bst", *figures]
+required = ["main.tex", "references.bib", "main.bbl", "IEEEtran.cls", "IEEEtran.bst", "controller_results_v24.tex", *figures]
 missing = [name for name in required if not (ROOT / name).is_file()]
 if missing:
     raise SystemExit(f"Missing Overleaf compile inputs: {missing}")

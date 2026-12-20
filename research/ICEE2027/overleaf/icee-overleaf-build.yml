@@ -23,7 +23,7 @@ jobs:
       - name: Check out research branch
         uses: actions/checkout@v4
         with:
-          ref: research/icee2027
+          ref: ${{ github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -31,7 +31,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install numerical, plotting and document dependencies
-        run: python -m pip install --upgrade pip numpy matplotlib python-docx
+        run: python -m pip install --upgrade pip numpy scipy numba matplotlib python-docx
 
       - name: Install PDF inspection tools
         run: |
@@ -47,6 +47,8 @@ jobs:
           python operating_margins_v21.py
           python mechanical_design_v22.py
           python codesign_v23.py
+          python gear_candidates_v24.py
+          python controller_robustness_v24.py
 
       - name: Compile manuscript PDF
         uses: xu-cheng/latex-action@v3
@@ -63,7 +65,7 @@ jobs:
           cp main.pdf preview.pdf
           python build_first_page.py --tex main.tex --output ICEE2027_first_page.docx
           python package_overleaf.py
-          python validate_v23.py
+          python validate_v24.py
           if grep -Fq 'Overfull \hbox' main.log; then
             echo "LaTeX produced an overfull box:"
             grep -nF 'Overfull \hbox' main.log
@@ -89,6 +91,6 @@ jobs:
           find research/ICEE2027/overleaf -type f \( -name '*.pyc' -o -name '*.pyo' -o -name '*.tmp' \) -delete
           git add -A research/ICEE2027/overleaf
           if ! git diff --cached --quiet; then
-            git commit -m "Materialize ICEE Overleaf project (V23 refresh)"
-            git push origin research/icee2027
+            git commit -m "Materialize ICEE Overleaf project (V24 refresh)"
+            git push origin HEAD:research/icee2027
           fi
