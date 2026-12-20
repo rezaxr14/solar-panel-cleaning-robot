@@ -34,7 +34,7 @@ def label(ax, text, xy, xytext, ha="center"):
                 color=INK, arrowprops=dict(arrowstyle="-",lw=.75,color=INK),
                 bbox=dict(fc="white",ec="none",pad=1.0),annotation_clip=False)
 def panel(ax, text):
-    ax.text(0,1.025,text,transform=ax.transAxes,ha="left",va="bottom",
+    ax.text(0,1.0,text,transform=ax.transAxes,ha="left",va="bottom",
             fontsize=9,fontweight="bold",color=INK)
 
 # Read local transforms within the original gearbox subassembly.
@@ -116,8 +116,8 @@ def gear_pair(ax,pinion,gear,stage,teeth,distance):
     ax.set(xlim=(-rp-7,distance+rg+7),ylim=(-rg-9,rg+11),aspect="equal")
     clean(ax)
     ax.set_title(f"Stage {stage}: {teeth} teeth",fontsize=8,pad=2,color=INK)
-    ax.text(.5,-.045,f"{distance} mm shaft spacing",transform=ax.transAxes,
-            ha="center",va="top",fontsize=7,color=GRAY)
+    # Shaft spacing is reported in the manuscript; omit it here to keep the
+    # gearbox inset uncluttered and avoid crowding the lower border.
 
 def rasterize_pdf(path, dpi=240):
     stem=Path("/tmp/icee2027_original_schematic")
@@ -190,7 +190,7 @@ def arrow(ax, start, end, text=None, at=None, color=INK, lw=1.25):
 
 def fig2():
     fig=plt.figure(figsize=(3.42,3.65),facecolor="white")
-    a=fig.add_axes([.035,.485,.93,.47])
+    a=fig.add_axes([.035,.47,.93,.45])
     a.set(xlim=(-.70,4.95),ylim=(-.70,2.85),aspect="equal");clean(a)
     panel(a,"(a) Longitudinal force balance")
     angle=np.deg2rad(25)
