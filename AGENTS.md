@@ -28,3 +28,10 @@
 - Maintain main.tex, bibliography, all referenced figures, ICEE2027_Overleaf.zip, preview.pdf, ICEE2027_first_page.docx, README.md, and LATEST.md.
 - After edits, regenerate the numerical outputs and figures, compile LaTeX, run the validator, refresh the ZIP/DOCX/PDF, and commit the complete update to research/icee2027.
 - Do not report a build or push as complete until the GitHub commit and workflow result have been checked.
+
+## Publication-only manuscript rule (mandatory)
+
+- `main.tex`, included LaTeX files, abstract, captions, tables, bibliography, compiled preview and first-page DOCX must contain only reader-facing scientific content. Never include internal audits, agent reasoning, deliberation, reviewer-response narratives, version history, repository checks, build logs, or commentary about what was removed, restored, fixed or verified by an agent. Keep those exclusively in separate development records outside the Overleaf upload archive.
+- Describe methods, assumptions, quantitative results and engineering implications directly. Include concise scientific limitations where material to interpretation, not repetitive defensive disclaimers or process narration. Do not suppress negative results or fabricate experimental evidence.
+- Preserve every existing manuscript figure and historical asset. Improve models and figures rather than deleting them. Keep `research/ICEE2027/overleaf/preview.pdf` tracked at the stable GitHub path and refresh it with the source ZIP and first-page DOCX after every substantive revision.
+- Validate publication-only language, figure preservation, numerical results and package consistency before pushing refreshed artifacts.
