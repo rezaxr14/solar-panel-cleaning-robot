@@ -1,0 +1,58 @@
+name: Build ICEE Overleaf preview and first page
+
+on:
+  push:
+    branches: [research/icee2027]
+    paths:
+      - 'research/ICEE2027/overleaf/ICEE2027_Overleaf.zip'
+      - 'research/ICEE2027/overleaf/build_first_page.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: icee-overleaf-artifacts
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/icee2027
+
+      - name: Extract current Overleaf source
+        run: |
+          rm -rf .icee-overleaf-build
+          mkdir -p .icee-overleaf-build
+          unzip -q research/ICEE2027/overleaf/ICEE2027_Overleaf.zip -d .icee-overleaf-build
+
+      - name: Compile manuscript
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: .icee-overleaf-build
+          args: -pdf -interaction=nonstopmode -halt-on-error
+
+      - name: Generate first-page Word companion
+        run: |
+          python -m pip install --quiet python-docx
+          python research/ICEE2027/overleaf/build_first_page.py \
+            --tex .icee-overleaf-build/main.tex \
+            --output research/ICEE2027/overleaf/ICEE2027_first_page.docx
+
+      - name: Copy compiled preview
+        run: cp .icee-overleaf-build/main.pdf research/ICEE2027/overleaf/preview.pdf
+
+      - name: Commit refreshed artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/ICEE2027/overleaf/preview.pdf research/ICEE2027/overleaf/ICEE2027_first_page.docx
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh ICEE preview PDF and first-page DOCX"
+            git push origin research/icee2027
+          fi

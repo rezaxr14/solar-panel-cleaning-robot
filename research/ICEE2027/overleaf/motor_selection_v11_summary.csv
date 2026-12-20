@@ -1,0 +1,13 @@
+metric,value,unit
+required_input_speed_rpm,1591.5494309189537,rpm
+factored_torque_Nm_at_0p5Nm_brush,0.6573221141276674,N m
+motor_rated_torque_Nm,1.27,N m
+motor_rated_power_W,400.0,W
+motor_rated_speed_rpm,3000.0,rpm
+gear_ratio_lower_bound_at_0p2m_s2,12.518236446623632,ratio
+gear_ratio_upper_bound_at_0p2m_s2,56.54866776461628,ratio
+nominal_traction_acceleration,0.2961041076711579,m/s^2
+traction_acceleration_after_3pct_reserve,0.1360682786362261,m/s^2
+17bit_encoder_linear_resolution,4.793689962142628e-08,m/count
+drive_external_resistor_minimum,45.0,ohm
+drive_dc_link_absorption,26.29,J

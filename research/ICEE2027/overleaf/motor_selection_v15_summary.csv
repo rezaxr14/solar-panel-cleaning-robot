@@ -1,0 +1,17 @@
+metric,value,unit
+motor_rated_torque_Nm,2.39,N m
+motor_rated_power_W,750.0,W
+motor_rated_speed_rpm,3000.0,rpm
+motor_rated_current_A,4.6,A
+brake_holding_torque_Nm,3.2,N m
+factored_steady_hold_torque_Nm,0.6573221141276674,N m
+static_brake_torque_ratio,4.868237248105858,ratio
+drive_continuous_current_A,5.5,A
+drive_braking_resistor_power_W,50.0,W
+drive_braking_resistor_ohm,50.0,ohm
+drive_dc_link_absorption_J,22.41,J
+ratio_window_0p5Nm_rated_lower,5.984811303964859,ratio
+ratio_window_0p5Nm_rated_upper,56.54866776461628,ratio
+ratio_window_0p6Nm_0p7Nm_floor_lower,31.544438582706086,ratio
+ratio_window_speed_upper,56.54866776461628,ratio
+wheel_side_encoder_increment_mm,4.793689962142628e-05,mm/count
