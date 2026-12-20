@@ -1,0 +1,76 @@
+name: Build ICEE Overleaf project, preview and first-page DOCX
+
+on:
+  push:
+    branches: [research/icee2027]
+    paths:
+      - 'research/ICEE2027/overleaf/.transfer/**'
+      - 'research/ICEE2027/overleaf/ICEE2027_Overleaf.zip'
+      - 'research/ICEE2027/overleaf/main.tex'
+      - 'research/ICEE2027/overleaf/references.bib'
+      - 'research/ICEE2027/overleaf/figures/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: icee-overleaf-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'Materialize ICEE Overleaf project') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/icee2027
+
+      - name: Reconstruct and materialize the complete Overleaf project
+        shell: bash
+        run: |
+          set -euo pipefail
+          OVERLEAF=research/ICEE2027/overleaf
+          if compgen -G "$OVERLEAF/.transfer/part*.b64" > /dev/null; then
+            cat "$OVERLEAF"/.transfer/part*.b64 | tr -d '\n\r ' | base64 -d > "$OVERLEAF/ICEE2027_Overleaf.zip"
+            test "$(stat -c%s "$OVERLEAF/ICEE2027_Overleaf.zip")" = "5294000"
+            echo "473d8268b1d16e0cdd8b2686432fcf250a7399d8f753474fd0dfb7277c2bbd72  $OVERLEAF/ICEE2027_Overleaf.zip" | sha256sum -c -
+          fi
+          test -f "$OVERLEAF/ICEE2027_Overleaf.zip"
+          rm -rf .icee-overleaf-build
+          mkdir -p .icee-overleaf-build
+          unzip -q "$OVERLEAF/ICEE2027_Overleaf.zip" -d .icee-overleaf-build
+          find "$OVERLEAF" -mindepth 1 -maxdepth 1 ! -name 'ICEE2027_Overleaf.zip' ! -name '.transfer' -exec rm -rf {} +
+          cp -a .icee-overleaf-build/. "$OVERLEAF/"
+          rm -rf "$OVERLEAF/.transfer" .icee-overleaf-build
+
+      - name: Compile manuscript PDF
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: research/ICEE2027/overleaf
+          args: -pdf -interaction=nonstopmode -halt-on-error
+
+      - name: Generate first-page Word companion
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet python-docx
+          cd research/ICEE2027/overleaf
+          python build_first_page.py --tex main.tex --output ICEE2027_first_page.docx
+          cp main.pdf preview.pdf
+          rm -f main.pdf *.aux *.log *.fls *.fdb_latexmk *.out *.toc *.synctex.gz
+
+      - name: Commit refreshed project and artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A research/ICEE2027/overleaf
+          if ! git diff --cached --quiet; then
+            git commit -m "Materialize ICEE Overleaf project and refresh artifacts"
+            git push origin research/icee2027
+          fi
