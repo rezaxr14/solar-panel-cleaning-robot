@@ -4,34 +4,23 @@ on:
   push:
     branches: [research/icee2027]
     paths:
-      - 'AGENTS.md'
-      - 'research/ICEE2027/AGENTS.md'
-      - 'research/ICEE2027/overleaf/main.tex'
-      - 'research/ICEE2027/overleaf/references.bib'
-      - 'research/ICEE2027/overleaf/IEEEtran.cls'
-      - 'research/ICEE2027/overleaf/IEEEtran.bst'
-      - 'research/ICEE2027/overleaf/figures/**'
-      - 'research/ICEE2027/overleaf/obstacle_screen_v20.py'
-      - 'research/ICEE2027/overleaf/gear_screen_v20.py'
-      - 'research/ICEE2027/overleaf/plot_v20.py'
-      - 'research/ICEE2027/overleaf/package_overleaf.py'
-      - 'research/ICEE2027/overleaf/validate_v20.py'
-      - 'research/ICEE2027/overleaf/build_first_page.py'
-      - 'research/ICEE2027/overleaf/icee-overleaf-build.yml'
+      - 'research/ICEE2027/overleaf/**'
+      - '.github/workflows/icee-overleaf-build.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: icee-overleaf-artifacts
+  group: icee-overleaf-build
   cancel-in-progress: true
 
 jobs:
   build:
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'Materialize ICEE Overleaf project') }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out branch
+      - name: Check out research branch
         uses: actions/checkout@v4
         with:
           ref: research/icee2027
@@ -41,52 +30,56 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install figure and document dependencies
+      - name: Install numerical, plotting and document dependencies
         run: python -m pip install --upgrade pip numpy matplotlib python-docx
 
-      - name: Regenerate mechanical screening data and figures
+      - name: Regenerate mechanical screening datasets and figures
         working-directory: research/ICEE2027/overleaf
         run: |
           python obstacle_screen_v20.py
           python gear_screen_v20.py
           python plot_v20.py
 
-      - name: Compile manuscript
+      - name: Compile manuscript PDF
         uses: xu-cheng/latex-action@v3
         with:
           root_file: main.tex
           working_directory: research/ICEE2027/overleaf
           args: -pdf -interaction=nonstopmode -halt-on-error
 
-      - name: Refresh PDF preview and first-page DOCX
+      - name: Refresh PDF, DOCX and Overleaf archive
+        shell: bash
         run: |
-          cp research/ICEE2027/overleaf/main.pdf research/ICEE2027/overleaf/preview.pdf
-          python research/ICEE2027/overleaf/build_first_page.py \
-            --tex research/ICEE2027/overleaf/main.tex \
-            --output research/ICEE2027/overleaf/ICEE2027_first_page.docx
+          set -euo pipefail
+          cd research/ICEE2027/overleaf
+          cp main.pdf preview.pdf
+          python build_first_page.py --tex main.tex --output ICEE2027_first_page.docx
+          python package_overleaf.py
+          python validate_v20.py
+          if grep -Fq 'Overfull \hbox' main.log; then
+            echo "LaTeX produced an overfull box:"
+            grep -nF 'Overfull \hbox' main.log
+            exit 1
+          fi
+          if grep -Eq 'LaTeX Warning: (Citation .* undefined|Reference .* undefined)|There were undefined references' main.log; then
+            echo "LaTeX contains unresolved citations or references:"
+            grep -nE 'LaTeX Warning: (Citation .* undefined|Reference .* undefined)|There were undefined references' main.log
+            exit 1
+          fi
+          test -s preview.pdf
+          test -s ICEE2027_first_page.docx
+          test -s ICEE2027_Overleaf.zip
 
-      - name: Rebuild Overleaf source archive
-        working-directory: research/ICEE2027/overleaf
-        run: python package_overleaf.py
-
-      - name: Validate manuscript, models, figures and deliverables
-        working-directory: research/ICEE2027/overleaf
-        run: python validate_v20.py
-
-      - name: Commit refreshed deliverables
+      - name: Commit refreshed project and artifacts
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \
-            research/ICEE2027/overleaf/main.bbl \
-            research/ICEE2027/overleaf/preview.pdf \
-            research/ICEE2027/overleaf/ICEE2027_first_page.docx \
-            research/ICEE2027/overleaf/ICEE2027_Overleaf.zip \
-            research/ICEE2027/overleaf/step_transition_v20.csv \
-            research/ICEE2027/overleaf/gear_screen_v20.csv \
-            research/ICEE2027/overleaf/figures/step_shared_v20.pdf \
-            research/ICEE2027/overleaf/figures/gear_strength_v20.pdf
+          find research/ICEE2027/overleaf -type d -name '__pycache__' -prune -exec rm -rf {} +
+          find research/ICEE2027/overleaf -type f \( -name '*.pyc' -o -name '*.pyo' -o -name '*.tmp' \) -delete
+          git add -A research/ICEE2027/overleaf
           if ! git diff --cached --quiet; then
-            git commit -m "Refresh ICEE preview, DOCX and Overleaf source archive"
+            git commit -m "Materialize ICEE Overleaf project (V20 refresh)"
             git push origin research/icee2027
           fi

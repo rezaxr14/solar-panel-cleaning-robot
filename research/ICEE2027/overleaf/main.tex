@@ -212,7 +212,12 @@ F_a=(1-\lambda)m\left(g\sin\alpha+a_x\right)+R_e+P,\quad
 a_x=r(\cos\phi\,\ddot q+\sin\phi\,\dot q^2).
 \label{eq:stepassist}
 \end{equation}
-At every sampled point, the force $P$ must satisfy positive contact normal, the reserved contact-friction cone $|F_t|\leq0.97\mu N$, the remaining-wheel traction limit $|F_a|\leq0.97\mu(1-\lambda)mg\cos\alpha$, and the shared-drive torque allocation $|\tau_\ell|+r|F_a|\leq T_{w,\max}$. The latter uses the same 35:1 drivetrain, 15-N internal-resistance allowance and 0.7-N\,m usable-torque floor used in the conservative design screen. The model solves for the intersection of all admissible $P$ intervals over 2,001 time samples; the reported interval is therefore a constant-assist feasibility condition for the prescribed pivot trajectory. This is a necessary-condition force screen, not proof of successful vehicle traversal.
+At every sampled point, the force $P$ must satisfy positive contact normal, the reserved contact-friction cone $|F_t|\leq0.97\mu N$, the remaining-wheel traction limit $|F_a|\leq0.97\mu(1-\lambda)mg\cos\alpha$, and the shared-drive torque allocation $|\tau_\ell|+r|F_a|\leq T_{w,\max}$. The corresponding reserved wheel-output torque limit is
+\begin{equation}
+T_{w,\max}=0.97r\left[\frac{\eta G}{Sr}\left(T_m-\frac{S T_b}{G_1\eta_1}\right)-R_i\right].
+\label{eq:stepdrive}
+\end{equation}
+Here $G=35$, $G_1=5$, $\eta_1=\sqrt{0.85}$, $S=2.25$, and $R_i=15$ N. The limit applies the 3\% reserve after the brush-branch torque and internal resistance have been deducted. The model solves for the intersection of all admissible $P$ intervals over 2,001 time samples; the reported interval is therefore a constant-assist feasibility condition for the prescribed pivot trajectory. This is a necessary-condition force screen, not proof of successful vehicle traversal.
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figures/mechanics_refined.pdf}

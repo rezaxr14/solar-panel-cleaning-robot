@@ -51,7 +51,7 @@ assert len(citation_keys) == 13
 assert {"iso6336_2_2019", "iso6336_3_2019"} <= citation_keys
 
 for label in ("eq:gear_branch", "eq:lewis", "eq:hertz",
-              "eq:steptrajectory", "eq:stepcontact", "eq:stepassist"):
+              "eq:steptrajectory", "eq:stepcontact", "eq:stepassist", "eq:stepdrive"):
     assert f"\\label{{{label}}}" in TEX
 for phrase in ("41.3--45.7", "449.8", "396.8", "necessary-condition",
                "not proof", "no safety factor", "material grade"):
