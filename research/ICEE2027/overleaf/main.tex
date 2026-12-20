@@ -184,14 +184,23 @@ J_i=\frac{2h_i}{\sqrt{w_i}+\sqrt{w_{i+1}}},\qquad \min J=\sum_iJ_i.
 \label{eq:objective}
 \end{equation}
 The objective is convex and the cell constraints are linear. The phase-wise baseline applies one constant dilation factor to each stationary phase:
+\begin{align}
+V_{j,p}^{\max}&=\max_{u\in p}|q_j'(u)|,\\
+A_{j,p}^{+}&=\max_{u\in p}[q_j''(u)]_+,\qquad
+A_{j,p}^{-}=\min_{u\in p}[q_j''(u)]_-.
+\end{align}
+The phase dilation factor is
 \begin{equation}
-k_p=\max\!\left\{1,\max_{j,u\in p}\left(
-\frac{|q_j'(u)|}{V_j},
-\sqrt{\frac{[q_j''(u)]_+}{a_j^+}},
-\sqrt{\frac{[q_j''(u)]_-}{a_j^-}}
-\right)\right\},\qquad w(u)=k_p^{-2},
+\begin{aligned}
+k_p&=\max\left\{1,\max_j\left(
+\frac{V_{j,p}^{\max}}{V_j},\right.\right.\\
+&\qquad\left.\left.
+\sqrt{\frac{A_{j,p}^{+}}{a_j^+}},
+\sqrt{\frac{A_{j,p}^{-}}{a_j^-}}\right)\right\},\\
+w(u)&=k_p^{-2}.
+\end{aligned}
 \end{equation}
-where $[x]_+=\max(x,0)$ and $[x]_-=\min(x,0)$. This baseline slows each phase uniformly without redistributing speed within it. The adaptive optimizer improves this feasible initial solution using conditional-gradient iterations and line search. The Frank--Wolfe linearization gap supplies a lower bound for the discretized convex problem \cite{jaggi}.
+Here $[x]_+=\max(x,0)$ and $[x]_-=\min(x,0)$. This baseline slows each phase uniformly without redistributing speed within it. The adaptive optimizer improves this feasible initial solution using conditional-gradient iterations and line search. The Frank--Wolfe linearization gap supplies a lower bound for the discretized convex problem \cite{jaggi}.
 
 \subsection{Adaptive polynomial-extrema exchange}
 The exchange algorithm begins with an outer relaxation that enforces speed and acceleration inequalities at three points per cell. After solving the relaxation, it evaluates the exact polynomial extrema by finding the roots of the derivative polynomials. Each violated extremum generates a new linear constraint at that location. The procedure repeats until all normalized violations are below $10^{-6}$ or 12 exchange rounds are reached. A feasible upper bound is obtained by uniformly dilating the candidate in time until all exact polynomial extrema satisfy the limits. The resulting interval $[L_h,U_h]$ brackets the optimum of the selected piecewise-affine grid. These are floating-point numerical bounds, not exact-arithmetic certificates and not bounds on an unrestricted continuous-time problem.
