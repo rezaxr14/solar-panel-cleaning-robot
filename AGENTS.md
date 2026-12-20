@@ -35,3 +35,9 @@
 - Describe methods, assumptions, quantitative results and engineering implications directly. Include concise scientific limitations where material to interpretation, not repetitive defensive disclaimers or process narration. Do not suppress negative results or fabricate experimental evidence.
 - Preserve every existing manuscript figure and historical asset. Improve models and figures rather than deleting them. Keep `research/ICEE2027/overleaf/preview.pdf` tracked at the stable GitHub path and refresh it with the source ZIP and first-page DOCX after every substantive revision.
 - Validate publication-only language, figure preservation, numerical results and package consistency before pushing refreshed artifacts.
+
+## CAD and figure provenance (mandatory)
+
+- Do not use generative image tools to create, replace, or edit engineering figures, robot illustrations, or CAD views. Work from original project CAD/STEP geometry, existing source figures, and reproducible drawing/rendering scripts only. Do not invent components, wheel locations, gear geometry or assemblies.
+- The robot has exactly three wheels in the arrangement specified by the author: two on the left and one on the right. Do not depict a four-wheel architecture or describe the fourth wheel as hidden. Verify component orientation against the original assembly before annotating it.
+- Figure 1(b): use an orthographic face-on view of the actual gear teeth and a black rectangular callout linking it to the existing cross-sectional view. Figure 2: improve the existing figure's layout and labels, without replacing its geometry with synthetic artwork. Preserve the original files.
