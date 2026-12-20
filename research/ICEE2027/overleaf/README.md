@@ -38,6 +38,7 @@ Install the packages in `requirements.txt`. From this directory:
 
 ```bash
 python validate_shared_retime_v17.py
+python baselines_v19.py
 python marker_spacing_v18.py
 python run_feedback_v17.py
 python validate_v19.py
