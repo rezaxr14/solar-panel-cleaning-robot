@@ -247,7 +247,7 @@ The event model assumes timestamped crossing detection and a bounded $\pm0.10$-m
 
 \section{Numerical Results}
 \subsection{Path-retiming performance}
-For the 40-s reference, the adaptive solution at $h=0.025$ s takes 193.544 s, compared with 282.12 s under phase-wise dilation, a 31.4\% reduction. Its same-grid lower bound is 193.544011 s and the feasible upper bound is 193.544093 s, giving a 0.000042\% bracket. At $h=0.2$ s, adaptive exchange returns 195.893 s with 5,953 constraint rows and a 0.000038\% bracket. Seventeen-point fixed collocation returns 195.922 s with 30,600 rows and a 0.0194\% bracket. Adaptive exchange therefore uses 80.5\% fewer instantiated rows and gives a tighter bracket, but is slower in this run (2.18 s versus 0.60 s); its benefit is a smaller constraint set and a tighter numerical bound. Grid refinement and bracket width are shown in Fig.~\ref{fig:exchange}.
+For the 40-s reference, the adaptive solution at $h=0.025$ s takes 193.544 s, compared with 282.12 s under phase-wise dilation, a 31.4\% reduction. Its same-grid lower bound is 193.544011 s and the feasible upper bound is 193.544093 s, giving a 0.000042\% bracket. Grid refinement and bracket width are shown in Fig.~\ref{fig:exchange}.
 The same solver and force envelope are applied to all three reference paths (Table~\ref{tab:paths}). The retimed duration is 31.4--34.8\% shorter than phase-wise dilation, with a same-grid bracket below 0.00005\% in every case.
 \begin{table}[t]
 \centering\caption{Adaptive retiming with the selected 35:1 drive and 0.60-N\,m brush load ($h=0.025$ s)}\label{tab:paths}
