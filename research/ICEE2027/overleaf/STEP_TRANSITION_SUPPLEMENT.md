@@ -1,22 +1,33 @@
-# Supplementary engineering screen: 10-mm step transition
+# 10-mm obstacle-transition force screen — V20
 
-This calculation is retained as a separate design screen and is not part of the main V15 path-planning contribution.
+## Purpose and scope
 
-## Model scope
+The obstacle-transition analysis is retained as a mechanical design contribution and is presented as a necessary-condition force screen. It is not a multibody simulation and does not prove that the complete robot traverses a step. The model considers a 30-mm-radius wheel, a 10-mm step, a prescribed rest-to-rest pivot, a constant hub-assist force, and a shared motor torque budget.
 
-The model represents one rigid wheel rotating about a local contact pivot while a horizontal hub-assist force is applied. It includes the local supported-load fraction, wheel inertia, a friction-cone check, normal-contact positivity, and the available per-wheel torque from the shared drivetrain. It is not a full multibody model and does not represent flexible tire deformation, multi-wheel load transfer, chassis pitch, contact transients, or a physical step experiment.
+## Model
 
-## V15 screen
+The initial pivot angle is
 
-The sweep covers:
+\[
+\phi_0=\cos^{-1}\left(\frac{r-h}{r}\right)=48.2^\circ.
+\]
 
-- 10-mm step height;
-- local wheel-load fractions 0.25, 0.50, and 0.75;
-- friction coefficients 0.6, 0.8, and 1.0;
-- transition durations 0.5, 1.0, and 2.0 s;
-- 3% force reserve;
-- 0.7-N m conservative usable-torque floor and 2.39-N m 750-W motor rating.
+A cubic rest-to-rest transition of duration \(T\) prescribes the wheel pivot coordinate \(q\). At each of 2,001 time samples, the calculation enforces positive wheel/step contact normal, a friction-cone limit with a 3% reserve, the remaining wheels' traction limit, and the total shared-drive torque limit after the brush branch and internal resistance are accounted for.
 
-The 0.7-N m floor gives 18 feasible cases out of 27 across all load/friction/duration combinations. The 2.39-N m nameplate case gives 24/27. For the 1-s cases, the counts are 6/9 and 8/9, respectively. The remaining infeasible cases are associated with the remaining-wheel traction cap at high local load and low friction, not simply with motor torque.
+The local equivalent inertia is \(I_\ell=0.25\lambda m r^2\). The assist force is held constant over the transition and is found by intersecting all linear admissible intervals. The sweep uses a 25-degree grade, local load fractions 0.25/0.50/0.75, friction coefficients 0.6/0.8/1.0, external drag 10/17.5/25 N, durations 0.5/1/2 s, motor torque 0.7/2.39 N m, and brush torque 0.60/0 N m.
 
-The assist-force search uses a 0.1-N grid. Results are screening values; the actual mechanism must be instrumented and tested. The 50-mm lateral-offset mechanism is not represented by this step model and requires a separate kinematic and contact analysis.
+## Selected result
+
+For \(\lambda=0.25\), \(\mu=0.8\), 10 N external drag and a 1-s pivot:
+
+| Motor torque | Brush torque | Admissible assist interval | Result |
+|---:|---:|---:|---|
+| 0.70 N m | 0.60 N m | Empty (lower 41.3 N; upper -19.7 N) | Infeasible |
+| 0.70 N m | 0 N m | 41.3–45.7 N | Feasible screen |
+| 2.39 N m | 0.60 N m | 41.3–45.7 N | Feasible screen |
+
+Across the 81 combinations of load fraction, friction, drag and duration, the 0.70-N m / 0.60-N m case has no feasible interval; the 0.70-N m brush-disengaged case has 11 feasible intervals. The selected result is conditional on the prescribed motion, load split, friction, drag and constant-assist assumption.
+
+## Limits
+
+The calculation does not resolve chassis pitch, simultaneous multi-wheel contact, impact, tire compliance, wheel slip transients, guide-wheel retention, clutch disengagement time or the 50-mm lateral guide transition. A feasible force interval is not evidence of a successful physical traversal. The prototype requires instrumented step testing before any traversal claim.

@@ -11,7 +11,7 @@ College of Interdisciplinary Science and Technology, University of Tehran, Tehra
 \begin{document}
 \maketitle
 \begin{abstract}
-A photovoltaic cleaning robot driven by a shared wheel--brush motor must allocate finite actuator torque between cleaning and traction. This paper develops a force-constrained drivetrain and motion-control framework for a 28.01-kg robot operating on inclines up to $25^\circ$. For an aggregate brush torque of 0.60 N\,m, a $35{:}1$ two-stage transmission provides a factored steady-uphill operating point of 0.647 N\,m at 1,857 rpm (125.8 W) at 10 m/min and a reserved uphill acceleration limit of 0.136 m/s$^2$. Adaptive path retiming with polynomial-extrema constraint exchange reduces the 40-s reference traversal to 193.544 s, 31.4\% below phase-wise time dilation; the same-grid relative gap is 0.000042\%. In a 96-case longitudinal simulation study, an extended-state disturbance observer reduces nominal worst-case position error from 2.881 to 0.690 mm relative to a separately tuned filtered PID controller. Absolute-marker correction reduces the worst nominal error under 500-ppm encoder scale error from 2.454 to 0.690 mm; under combined load, lag, noise, delay and scale-error stress, 80 of 96 cases satisfy a 1-mm target. The results establish a simulation-based design candidate; physical drivetrain qualification and experimental validation are outside the present study.
+A photovoltaic cleaning robot driven by a shared wheel--brush motor must allocate finite actuator torque between cleaning and traction. This paper develops a force-constrained drivetrain and motion-control framework for a 28.01-kg robot operating on inclines up to $25^\circ$. For an aggregate brush torque of 0.60 N\,m, a $35{:}1$ two-stage transmission provides a factored steady-uphill operating point of 0.647 N\,m at 1,857 rpm (125.8 W) at 10 m/min and a reserved uphill acceleration limit of 0.136 m/s$^2$. Adaptive path retiming with polynomial-extrema constraint exchange reduces the 40-s reference traversal to 193.544 s, 31.4\% below phase-wise time dilation; the same-grid relative gap is 0.000042\%. In a 96-case longitudinal simulation study, an extended-state disturbance observer reduces nominal worst-case position error from 2.881 to 0.690 mm relative to a separately tuned filtered PID controller. Absolute-marker correction reduces the worst nominal error under 500-ppm encoder scale error from 2.454 to 0.690 mm; under combined load, lag, noise, delay and scale-error stress, 80 of 96 cases satisfy a 1-mm target. A separate 10-mm step-transition screen couples pivot contact, assisting-wheel traction and the shared torque budget: the 0.7-N\,m torque-floor case has no feasible assist interval with the 0.60-N\,m brush load in the tested 25-degree cases, while brush disengagement admits a 41.3--45.7-N interval in a low-load, high-friction case. Preliminary Lewis/Hertz tooth-demand estimates are reported for both gearbox stages without inferring a material safety factor. The results establish a simulation-based design candidate; physical drivetrain qualification and experimental validation are outside the present study.
 \end{abstract}
 \begin{IEEEkeywords}
 photovoltaic cleaning robot, shared drivetrain, traction constraints, force-constrained path retiming, disturbance observer
@@ -22,7 +22,7 @@ Dust accumulation reduces photovoltaic output, while water scarcity and difficul
 
 In the robot considered here, a single motor drives both the traction wheels and the cleaning brushes through a cascaded gearbox. Brush torque is extracted before the final wheel reduction, so it directly reduces the motor torque available for climbing. Consequently, wheel-only motor sizing can overestimate uphill force, while a torque-only gearbox choice can violate motor speed or power limits. The resulting force limit must also be respected along the complete workspace trajectory rather than checked only at a nominal operating point.
 
-The contributions are threefold. First, a branch-coupled actuator and traction envelope is derived for the shared wheel--brush drivetrain and used to select a discrete gear ratio under stated brush-load and motor-torque scenarios. Second, an adaptive path-retiming formulation is developed using a piecewise-affine squared path rate and polynomial-extrema constraints, with numerical bounds for the selected discretized problem. Third, a longitudinal disturbance-observer controller is compared with a separately tuned filtered PID controller, and absolute-position marker correction is evaluated under encoder-scale and load disturbances. The study is simulation-based and does not claim measured prototype performance.
+The contributions are fourfold. First, a branch-coupled actuator and traction envelope is derived for the shared wheel--brush drivetrain and used to select a discrete gear ratio under stated brush-load and motor-torque scenarios. Second, the mechanical design is examined using a 10-mm wheel-step transition screen and preliminary Lewis bending/Hertz contact-demand estimates for the CAD-derived gear meshes. Third, an adaptive path-retiming formulation is developed using a piecewise-affine squared path rate and polynomial-extrema constraints, with numerical bounds for the selected discretized problem. Fourth, a longitudinal disturbance-observer controller is compared with a separately tuned filtered PID controller, and absolute-position marker correction is evaluated under encoder-scale and load disturbances. The step and gear calculations are explicitly screening analyses: neither is presented as proof of successful traversal or a material-specific strength qualification. The study is simulation-based and does not claim measured prototype performance.
 
 \section{Robot Architecture and Shared-Drive Model}
 The robot uses longitudinal drive wheels, two dry roller brushes, a two-stage spur gearbox, and lateral guide wheels (Fig.~\ref{fig:robot}). The first stage supplies the brush take-off; the second stage supplies the wheels. The total mass is 28.01 kg and the wheel radius is 30 mm. The existing transmission is $G_1=5$ and $G_2=6$ ($30{:}1$); the selected high-load redesign retains the first stage and replaces the second-stage driven gear with a $7{:}1$ pair, giving $G=35{:}1$. The $30{:}1$ arrangement is retained as the baseline for design comparisons. Table~\ref{tab:design} summarizes both configurations and the conditional uncertainty ranges used below.
@@ -144,6 +144,102 @@ With $z_p=18$, module 2 mm, $T_b=0.60$ N\,m and $a_d=0.10$ m/s$^2$, a sweep of $
 \includegraphics[width=\columnwidth]{figures/codesign_v16.pdf}
 \caption{Discrete gear-pair design at the 0.7-N\,m torque floor: acceleration saturates at the traction ceiling, while admissible brush torque increases with gear size.}
 \label{fig:codesign}
+\end{figure}
+
+
+\subsection{Preliminary gear-tooth load and stress screen}
+The gear screen uses the tooth counts and modules inferred from the STEP geometry: stage 1 is an 18/90-tooth, module-1-mm pair with a 30-mm face width; the existing stage-2 pair is 18/108, module 2 mm, with a 40-mm face width. The selected $35{:}1$ redesign replaces the 108-tooth gear with a 126-tooth gear, retaining the 18-tooth pinion, module and nominal face width. Its centre distance increases from 126 to 144 mm. The brush take-off is between the two stages, so the torque at the stage-2 pinion is
+\begin{equation}
+T_{p,2}=G_1\eta_1T_m-T_b,\qquad T_{p,1}=T_m.
+\label{eq:gear_branch}
+\end{equation}
+The transmitted tangential load is screened using $F_t=K_dT_p/r_p$, with $K_d=1.5$. A 20-degree full-depth involute Lewis estimate is
+\begin{equation}
+\sigma_F=\frac{F_t}{b\,m_g\,Y},\qquad
+Y=\pi\left(0.154-\frac{0.912}{z_p}\right).
+\label{eq:lewis}
+\end{equation}
+The pitch-point line-contact estimate is
+\begin{equation}
+p_0=\sqrt{\frac{F_nE'}{\pi bR'}},\quad
+F_n=\frac{F_t}{\cos20^\circ},\quad
+E'=\frac{E}{2(1-\nu^2)},\quad
+R'=\frac{r_pr_g\sin20^\circ}{r_p+r_g}.
+\label{eq:hertz}
+\end{equation}
+The calculation assumes $E=210$ GPa, $\nu=0.30$, a 20-degree pressure angle and the full CAD-derived face widths; a 50\% effective-width case is retained as a sensitivity. The motor-torque cases are the assumed 0.70-N\,m usable-torque floor, 2.39-N\,m nameplate rated torque and 8.36-N\,m catalog peak torque. The brush branch is set to 0.60 N\,m for the cleaning-mode estimates. Table~\ref{tab:gearstress} reports the full-width demands for the selected 7:1 second stage.
+\begin{table}[t]
+\centering
+\caption{Preliminary full-face-width gear stress demands with $T_b=0.60$ N\,m and $K_d=1.5$}
+\label{tab:gearstress}
+\footnotesize
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$T_m$ & \multicolumn{2}{c}{Stage 1 (5:1)} & \multicolumn{2}{c}{Stage 2 (7:1)}\\
+(N\,m) & $\sigma_F$ (MPa) & $p_0$ (MPa) & $\sigma_F$ (MPa) & $p_0$ (MPa)\\
+\midrule
+0.70 & 12.0 & 243.4 & 8.4 & 199.3\\
+2.39 & 40.9 & 449.8 & 33.4 & 396.8\\
+8.36 & 143.1 & 841.2 & 121.7 & 757.3\\
+\bottomrule
+\end{tabular}
+\end{table}
+At the nameplate rated torque, the estimated pitch-point pressures are approximately 450 MPa and 397 MPa for stages 1 and 2, respectively; at the catalog peak torque they rise to approximately 841 MPa and 757 MPa. Halving the effective face width doubles the Lewis estimate and increases the Hertz estimate by $\sqrt{2}$. These values are stress demands, not allowable stresses. The CAD files do not identify a material grade, hardness, heat treatment, quality grade, root-fillet geometry, lubrication regime or design life. Consequently, no safety factor, pitting life or allowable peak torque is inferred. A release-quality rating requires the missing material and manufacturing data and a complete ISO 6336-2 surface-durability and ISO 6336-3 tooth-bending assessment with application-specific factors \cite{iso6336_2_2019,iso6336_3_2019}. The 8.36-N\,m case is a catalog peak-load screen only, not a permitted continuous operating point.
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/gear_strength_v20.pdf}
+\caption{Preliminary Lewis root-bending and pitch-point Hertz contact demands for both gearbox stages. Solid curves use the CAD-derived face widths; dashed curves use 50\% effective width. No allowable-stress or safety-factor boundary is implied.}
+\label{fig:gearstress}
+\end{figure}
+
+\subsection{10-mm obstacle-transition force screen}
+The wheel-step calculation is kept separate from the path-retiming contribution. It examines a 30-mm-radius wheel negotiating a 10-mm step on a 25-degree incline. The initial pivot angle is $\phi_0=\cos^{-1}((r-h)/r)=48.2^\circ$. A prescribed rest-to-rest cubic pivot motion is
+\begin{equation}
+q(s)=\phi_0(3s^2-2s^3),\quad
+\dot q=\frac{\phi_0(6s-6s^2)}{T},\quad
+\ddot q=\frac{\phi_0(6-12s)}{T^2},
+\label{eq:steptrajectory}
+\end{equation}
+where $s=t/T$ and $\phi=\phi_0-q$. For a local supported-mass fraction $\lambda$, the wheel-contact tangential and normal demands before hub assistance are
+\begin{equation}
+F_{t,0}=\lambda m r\ddot q+\lambda mg\sin(\alpha+\phi),\quad
+N_0=\lambda mg\cos(\alpha+\phi)-\lambda mr\dot q^2.
+\label{eq:stepcontact}
+\end{equation}
+A constant assistance force $P$ modifies these to $F_t=F_{t,0}-P\cos\phi$ and $N=N_0+P\sin\phi$. The local wheel torque is screened as $\tau_\ell=I_\ell\ddot q+rF_t$, with $I_\ell=0.25\lambda mr^2$ as an explicit equivalent-inertia assumption. The remaining wheels must supply
+\begin{equation}
+F_a=(1-\lambda)m\left(g\sin\alpha+a_x\right)+R_e+P,\quad
+a_x=r(\cos\phi\,\ddot q+\sin\phi\,\dot q^2).
+\label{eq:stepassist}
+\end{equation}
+At every sampled point, the force $P$ must satisfy positive contact normal, the reserved contact-friction cone $|F_t|\leq0.97\mu N$, the remaining-wheel traction limit $|F_a|\leq0.97\mu(1-\lambda)mg\cos\alpha$, and the shared-drive torque allocation $|\tau_\ell|+r|F_a|\leq T_{w,\max}$. The latter uses the same 35:1 drivetrain, 15-N internal-resistance allowance and 0.7-N\,m usable-torque floor used in the conservative design screen. The model solves for the intersection of all admissible $P$ intervals over 2,001 time samples; the reported interval is therefore a constant-assist feasibility condition for the prescribed pivot trajectory. This is a necessary-condition force screen, not proof of successful vehicle traversal.
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/mechanics_refined.pdf}
+\caption{Reduced mechanical free-body diagrams: inclined longitudinal travel and wheel contact at a sharp step. The step panel shows the geometric pivot lever arms used in the transition screen.}
+\label{fig:mechanics}
+\end{figure}
+For $\lambda=0.25$, $\mu=0.8$, $R_e=10$ N and $T=1$ s, the 0.7-N\,m torque-floor case has no feasible assist interval while the 0.60-N\,m brush load remains engaged: the computed lower and upper bounds are 41.3 N and $-19.7$ N. Disengaging the brush branch changes the interval to 41.3--45.7 N. The same interval is available with the brush engaged at the 2.39-N\,m motor nameplate torque. Across the 81 combinations of load fraction, friction, drag and transition duration at 25 degrees, the 0.7-N\,m / 0.60-N\,m case has 0 feasible combinations; the 0.7-N\,m brush-disengaged case has 11. These are conditional force-screen outcomes, not demonstrations of wheel climb or vehicle traversal. They do not resolve chassis pitch, simultaneous multi-wheel contact, tire compliance, guide-wheel retention, clutch disengagement transients or impact loads. The 50-mm lateral guide transition remains a separate mechanism-level validation task.
+\begin{table}[t]
+\centering
+\caption{Selected 10-mm step-screen case at 25 degrees, $\lambda=0.25$, $\mu=0.8$, $R_e=10$ N and $T=1$ s}
+\label{tab:stepscreen}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Mode & $T_m$ & $T_b$ & Assist interval (N) & Feasible\\
+\midrule
+Brush engaged & 0.70 & 0.60 & Empty (41.3, $-19.7$) & No\\
+Brush disengaged & 0.70 & 0 & 41.3--45.7 & Yes\\
+Brush engaged & 2.39 & 0.60 & 41.3--45.7 & Yes\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/step_shared_v20.pdf}
+\caption{Shared-drive step-screen feasibility for the 0.7-N\,m torque-floor case at a 1-s pivot and 25\% local load. Green cells indicate a nonempty constant-assist interval; brush disengagement restores feasibility only in the lower-drag/higher-friction part of the tested envelope.}
+\label{fig:stepscreen}
 \end{figure}
 
 \section{Force-Constrained Path Retiming}
@@ -343,10 +439,10 @@ Spacing (m)&Nominal peak&Nominal pass&Stress peak&Stress pass\\\midrule
 \end{figure}
 
 \section{Discussion and Limitations}
-The force envelope assumes quasi-static normal loading, Coulomb friction, constant transmission efficiency and bounded brush torque; dynamic load transfer, wheel slip and brush-contact compliance are not modeled. The path optimizer constrains the longitudinal drive and applies kinematic limits to the auxiliary axes; it does not impose jerk or torque constraints on those axes. The feedback plant is a reduced longitudinal model with first-order actuator lag and idealized marker events; missed detections, false events, timestamp jitter, backlash and wheel slip are not simulated. The $35{:}1$ gear pair is a proposed ratio and packaging design rather than a material-rated gearbox, and repeated-cycle braking-resistor thermal behavior is not assessed. No physical prototype, cleaning-yield or energy-per-cleaned-area measurements are reported.
+The force envelope assumes quasi-static normal loading, Coulomb friction, constant transmission efficiency and bounded brush torque; dynamic load transfer, wheel slip and brush-contact compliance are not modeled. The 10-mm obstacle analysis is a prescribed single-wheel pivot and constant-assist force screen, not a multibody traversal simulation: simultaneous wheel contacts, chassis pitch, impact, tire compliance, guide-wheel retention and clutch transients are outside the model. The 50-mm lateral guide transition is not analyzed. The Lewis/Hertz gear estimates use assumed elastic properties and simplified load factors; missing material grade, hardness, heat treatment, quality, fillet geometry, lubrication, alignment and duty life prevent an allowable-stress or safety-factor conclusion. The $35{:}1$ gear pair is a proposed ratio and packaging design rather than a qualified gearbox, and repeated-cycle braking-resistor thermal behavior is not assessed. The path optimizer constrains the longitudinal drive and applies kinematic limits to the auxiliary axes; it does not impose jerk or torque constraints on those axes. The feedback plant is a reduced longitudinal model with first-order actuator lag and idealized marker events; missed detections, false events, timestamp jitter, backlash and wheel slip are not simulated. No physical prototype, cleaning-yield or energy-per-cleaned-area measurements are reported.
 
 \section{Conclusion}
-A shared-drive force model was developed to couple brush torque, wheel traction and motor limits for an inclined photovoltaic cleaning robot. For the 28.01-kg design scenario, a $35{:}1$ transmission accommodates a 0.60-N\,m aggregate brush load at 10 m/min with a factored steady-uphill requirement of 0.647 N\,m at 1,857 rpm and a reserved uphill acceleration limit of 0.136 m/s$^2$. Adaptive path retiming reduced the 40-s reference traversal to 193.544 s, 31.4\% below phase-wise time dilation, with a 0.000042\% same-grid relative gap. In longitudinal simulations, the disturbance observer reduced nominal worst-case position error by 76.1\% relative to the filtered PID baseline. Absolute-marker correction reduced the nominal peak error under 500-ppm encoder scale error to 0.690 mm; under combined load, lag, noise, delay and scale-error stress, 80 of 96 cases met the 1-mm target. These results support the proposed drivetrain and control formulation within the stated simulation assumptions. Mechanical qualification, sensor validation and physical cleaning tests remain necessary before hardware performance can be inferred.
+A shared-drive force model was developed to couple brush torque, wheel traction and motor limits for an inclined photovoltaic cleaning robot. For the 28.01-kg design scenario, a $35{:}1$ transmission accommodates a 0.60-N\,m aggregate brush load at 10 m/min with a factored steady-uphill requirement of 0.647 N\,m at 1,857 rpm and a reserved uphill acceleration limit of 0.136 m/s$^2$. Adaptive path retiming reduced the 40-s reference traversal to 193.544 s, 31.4\% below phase-wise time dilation, with a 0.000042\% same-grid relative gap. In longitudinal simulations, the disturbance observer reduced nominal worst-case position error by 76.1\% relative to the filtered PID baseline. Absolute-marker correction reduced the nominal peak error under 500-ppm encoder scale error to 0.690 mm; under combined load, lag, noise, delay and scale-error stress, 80 of 96 cases met the 1-mm target. A separate 10-mm step screen found no admissible assistance interval for the 0.7-N\,m torque-floor / 0.60-N\,m brush-engaged case in the evaluated 25-degree sweep, while brush disengagement produced a 41.3--45.7-N interval for the stated low-load case. Preliminary full-width Lewis/Hertz estimates at 2.39 N\,m are 40.9/449.8 MPa for stage 1 and 33.4/396.8 MPa for the selected stage 2; these are stress demands, not strength ratings. These results support the proposed drivetrain and control formulation within the stated simulation assumptions. Mechanical qualification, sensor validation and physical cleaning tests remain necessary before hardware performance can be inferred.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
