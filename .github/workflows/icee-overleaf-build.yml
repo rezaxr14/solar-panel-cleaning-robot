@@ -49,6 +49,7 @@ jobs:
           python codesign_v23.py
           python gear_candidates_v24.py
           python controller_robustness_v24.py
+          python force_headroom_v25.py
 
       - name: Compile manuscript PDF
         uses: xu-cheng/latex-action@v3
@@ -65,7 +66,7 @@ jobs:
           cp main.pdf preview.pdf
           python build_first_page.py --tex main.tex --output ICEE2027_first_page.docx
           python package_overleaf.py
-          python validate_v24.py
+          python validate_v25.py
           if grep -Fq 'Overfull \hbox' main.log; then
             echo "LaTeX produced an overfull box:"
             grep -nF 'Overfull \hbox' main.log
@@ -91,6 +92,6 @@ jobs:
           find research/ICEE2027/overleaf -type f \( -name '*.pyc' -o -name '*.pyo' -o -name '*.tmp' \) -delete
           git add -A research/ICEE2027/overleaf
           if ! git diff --cached --quiet; then
-            git commit -m "Materialize ICEE Overleaf project (V24 refresh)"
+            git commit -m "Materialize ICEE Overleaf project (V25 refresh)"
             git push origin HEAD:research/icee2027
           fi

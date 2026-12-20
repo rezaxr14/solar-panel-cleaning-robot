@@ -556,8 +556,16 @@ Spacing (m)&Nominal peak&Nominal pass&Stress peak&Stress pass\\\midrule
 \label{fig:feedback17}
 \end{figure}
 
-\subsection{Controller parameter sensitivity}
-\input{controller_results_v24.tex}
+\subsection{Force headroom and transition preview}
+Independent gain calibration reduced the nominal 1-ms peak error from 0.690 to 0.563 mm, but the combined-stress maximum increased from 1.367 to 1.387 mm; both observers met the target in 80 of 96 cases. All sixteen failed cases share a $25^\circ$ grade and 25-N resistance. The original gains are therefore retained for the force-headroom study.
+
+At this corner the reserved traction capacity is 144.94 N, whereas uphill steady demand is 141.13 N, leaving 3.81 N for acceleration and disturbance rejection. For a first-order force actuator with time constant $\tau_F$, a saturated uphill command $C$ starting from $H-R_e$ reaches the uphill breakaway force $H+R_e$ after
+\begin{equation}
+t_b=\tau_F\ln\left(\frac{C-H+R_e}{C-H-R_e}\right),
+\end{equation}
+where $H=mg\sin\alpha$. With $\tau_F=30$ ms this gives 79.4 ms, compared with the original 30-ms preview. This idealized estimate motivates a separate 80-ms uphill direction preview near zero reference velocity ($|v_r|\leq0.01$ m/s) when the estimated grade is at least $20^\circ$. The acceleration preview remains 30 ms. Reference acceleration limits of 0.08, 0.04 and 0.02 m/s$^2$ are compared at fixed 0.14-m/s speed limit and unchanged observer gains. Reducing the acceleration limit reserves additional force for tracking, while increasing traversal time. The same nominal and combined-stress cases are evaluated at 1 and 2 ms.
+
+\input{force_headroom_results_v25.tex}
 
 \section{Discussion and Design Implications}
 The 35:1 design shifts the steady uphill bottleneck from actuator torque to tire traction. The obstacle results distinguish a 35:1 brush-limited option from a 40:1 fully loaded candidate, both dependent on load redistribution and adequate assisting traction. The differential wheel-motion requirement remains a kinematic constraint. A localization watchdog links marker reliability to the positioning-error allocation. Involute contact pressures above the pitch-point estimate establish a separate material and tooth-profile requirement.
