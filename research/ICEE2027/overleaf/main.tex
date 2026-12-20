@@ -161,9 +161,9 @@ Y=\pi\left(0.154-\frac{0.912}{z_p}\right).
 \end{equation}
 The pitch-point line-contact estimate is
 \begin{align}
-p_0&=\sqrt{\frac{F_nE'}{\pi bR'}},\\
-F_n&=\frac{F_t}{\cos20^\circ},\\
-E'&=\frac{E}{2(1-\nu^2)},\\
+p_0&=\sqrt{\frac{F_nE'}{\pi bR'}}\notag\\
+F_n&=\frac{F_t}{\cos20^\circ}\notag\\
+E'&=\frac{E}{2(1-\nu^2)}\notag\\
 R'&=\frac{r_pr_g\sin20^\circ}{r_p+r_g}.
 \label{eq:hertz}
 \end{align}
@@ -195,21 +195,21 @@ At the nameplate rated torque, the estimated pitch-point pressures are approxima
 \subsection{10-mm obstacle-transition force screen}
 The wheel-step calculation is kept separate from the path-retiming contribution. It examines a 30-mm-radius wheel negotiating a 10-mm step on a 25-degree incline. The initial pivot angle is $\phi_0=\cos^{-1}((r-h)/r)=48.2^\circ$. A prescribed rest-to-rest cubic pivot motion is
 \begin{align}
-q(s)&=\phi_0(3s^2-2s^3),\\
-\dot q&=\frac{\phi_0(6s-6s^2)}{T},\\
+q(s)&=\phi_0(3s^2-2s^3)\notag\\
+\dot q&=\frac{\phi_0(6s-6s^2)}{T}\notag\\
 \ddot q&=\frac{\phi_0(6-12s)}{T^2}.
 \label{eq:steptrajectory}
 \end{align}
 where $s=t/T$ and $\phi=\phi_0-q$. For a local supported-mass fraction $\lambda$, the wheel-contact tangential and normal demands before hub assistance are
 \begin{align}
-F_{t,0}&=\lambda m r\ddot q+\lambda mg\sin(\alpha+\phi),\\
+F_{t,0}&=\lambda m r\ddot q+\lambda mg\sin(\alpha+\phi)\notag\\
 N_0&=\lambda mg\cos(\alpha+\phi)-\lambda mr\dot q^2.
 \label{eq:stepcontact}
 \end{align}
 A constant assistance force $P$ modifies these to $F_t=F_{t,0}-P\cos\phi$ and $N=N_0+P\sin\phi$. The local wheel torque is screened as $\tau_\ell=I_\ell\ddot q+rF_t$, with $I_\ell=0.25\lambda mr^2$ as an explicit equivalent-inertia assumption. The remaining wheels must supply
 \begin{align}
-F_a&=(1-\lambda)m\left(g\sin\alpha+a_x\right)\\
-&\quad+R_e+P,\\
+F_a&=(1-\lambda)m\left(g\sin\alpha+a_x\right)\notag\\
+&\quad+R_e+P\notag\\
 a_x&=r(\cos\phi\,\ddot q+\sin\phi\,\dot q^2).
 \label{eq:stepassist}
 \end{align}
@@ -233,7 +233,7 @@ For $\lambda=0.25$, $\mu=0.8$, $R_e=10$ N and $T=1$ s, the 0.7-N\,m torque-floor
 \footnotesize
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-Mode & $T_m$ & $T_b$ & Assist interval (N) & Feasible\\
+Mode & $T_m$ & $T_b$ & Assist interval (N) & Nonempty?\\
 \midrule
 Brush engaged & 0.70 & 0.60 & Empty (41.3, $-19.7$) & No\\
 Brush disengaged & 0.70 & 0 & 41.3--45.7 & Yes\\
