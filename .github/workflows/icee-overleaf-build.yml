@@ -44,7 +44,7 @@ jobs:
 
           root = Path('.')
           tex = (root / 'main.tex').read_text(encoding='utf-8')
-          figures = re.findall(r'\\includegraphics(?:\\[[^]]*\\])?\\{([^}]+)\\}', tex)
+          figures = re.findall(r'\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}', tex)
           required = ['main.tex', 'references.bib', 'main.bbl',
                       'IEEEtran.cls', 'IEEEtran.bst', *figures]
           missing = [name for name in required if not (root / name).is_file()]
