@@ -49,6 +49,18 @@ H.~Pham and Q.-C. Pham, ``A new approach to time-optimal path parameterization
   based on reachability analysis,'' \emph{IEEE Transactions on Robotics},
   vol.~34, no.~3, pp. 645--659, 2018.
 
+\bibitem{nguyen2022adhesion}
+M.~T. Nguyen, C.~T. Truong, V.~T. Nguyen, V.~T. Duong, H.~H. Nguyen, and T.~T.
+  Nguyen, ``Research on adhesive coefficient of rubber wheel crawler on wet
+  tilted photovoltaic panel,'' \emph{Applied Sciences}, vol.~12, no.~13, p.
+  6605, 2022.
+
+\bibitem{kim2023vacuum}
+M.~H. Kim, S.~H. Lee, T.~N. Jung, and D.~H. Kim, ``Caterpillar type driving
+  mechanism composed of vacuum pads for inclined panel cleaning robot,''
+  \emph{International Journal of Mechanisms and Robotic Systems}, vol.~5,
+  no.~4, pp. 326--352, 2023.
+
 \bibitem{a6motor750}
 {StepperOnline}, ``A6m80-750h2b1-m17: 750-w ac servo motor with brake,''
   \url{https://www.stepperonline.co.uk}, rated torque 2.39 N m, rated speed
