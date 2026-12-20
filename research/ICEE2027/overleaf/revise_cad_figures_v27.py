@@ -220,8 +220,8 @@ def fig2():
     # and resistance are exactly parallel and point in opposite directions.
     arrow(a,C,C+np.array([0,-.88]),r"$mg$",C+np.array([.20,-.78]))
     arrow(a,P(2.08,.29),P(2.08,1.20),r"$N$",P(2.08,1.36))
-    arrow(a,P(3.72,.19),P(4.48,.19),r"$F_x$",P(4.30,.48),BLUE,1.35)
-    arrow(a,P(.56,.19),P(-.24,.19),r"$R_e$",P(-.04,.48),ORANGE,1.35)
+    arrow(a,P(3.62,0),P(4.42,0),r"$F_x$",P(4.20,.36),BLUE,1.35)
+    arrow(a,P(.58,0),P(-.24,0),r"$R_e$",P(-.05,.35),ORANGE,1.35)
 
     z=fig.add_axes([.035,.045,.93,.38]);z.set(xlim=(0,4.6),ylim=(0,2.35));clean(z)
     panel(z,"(b) Shared-drive torque allocation")
