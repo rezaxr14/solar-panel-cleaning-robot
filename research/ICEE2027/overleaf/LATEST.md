@@ -3,7 +3,7 @@
 - Current manuscript: **V19**
 - Main LaTeX file: `main.tex`
 - Overleaf source archive: `ICEE2027_Overleaf.zip`
-- Compiled preview: `preview.pdf`
+- Compiled preview: `preview.pdf` (7 pages; no overfull boxes or unresolved citations/references in the final build)
 - First-page Word companion: `ICEE2027_first_page.docx`
 - Validation command: `python validate_v19.py`
 - Manuscript content: 10 in-text graphics and 11 cited references.
