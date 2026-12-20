@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Independent controller evaluation on the 234.490-s reference}
+\label{tab:robust24}
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}\toprule
+Step & Load & \multicolumn{2}{c}{Peak (mm)} & \multicolumn{2}{c}{Passes}\\
+(ms) & & Original & Retuned & Original & Retuned\\\midrule
+1 & Nominal & 0.690 & 0.563 & 96 & 96\\
+1 & Combined & 1.367 & 1.387 & 80 & 80\\
+2 & Nominal & 0.732 & 0.576 & 96 & 96\\
+2 & Combined & 1.503 & 1.466 & 80 & 80\\
+\bottomrule\end{tabular}
+\end{table}
+The selected calibration parameters are $k_p=2500$, $k_d=105$, $b=90$, preview 30 ms and adaptation gain 10. Table~\ref{tab:robust24} reports the held-out results at two integration steps. Both controllers use the same reference, force limits and marker model.
+The retuned observer has a combined-stress worst peak of 1.387 mm and 80 of 96 cases at or below 1 mm; the corresponding original values are 1.367 mm and 80 of 96. This comparison characterizes numerical sensitivity to the controller parameters.
